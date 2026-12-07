@@ -1823,7 +1823,7 @@
 
     // Merge info. In this sheet an ordinary every-week lesson is ONE cell merged
     // over both rows of its slot, while a lesson that runs on only one parity of
-    // week is left as a single UNmerged cell (top row = чётная, bottom = нечётная).
+    // week is left as a single UNmerged cell (top row = нечётная, bottom = чётная).
     // Without looking at merges, "top cell filled, bottom empty" is ambiguous.
     // If a sheet has no such merges at all (hand-made file), we fall back to
     // treating a lone top cell as "every week", exactly as before.
@@ -1874,8 +1874,8 @@
         // The row right below a time-row is normally just visual spacing (its content
         // is empty). But this sheet sometimes uses that spare row to fit a SECOND
         // subject into the same slot, for weeks that alternate: the text on the
-        // time-row itself is what happens on even ("чётная") weeks, and text placed
-        // only on the row below is what happens on odd ("нечётная") weeks. Both run
+        // time-row itself is what happens on odd ("нечётная") weeks, and text placed
+        // only on the row below is what happens on even ("чётная") weeks. Both run
         // for the slot's full duration — nothing here is a half-length lesson.
         var nextRow = rows[r3+1] || [];
         var nextIsOwnTimeRow = ((nextRow[hoursCol]||'').toString().trim() !== '');
@@ -1894,23 +1894,23 @@
           if(!byGroup[gname][currentDay]) byGroup[gname][currentDay]=[];
 
           if(hasHere && hasNext){
-            // Two rows filled for this slot: the time-row text runs on even
-            // ("чётная") weeks, the row below it on odd ("нечётная") weeks —
+            // Two rows filled for this slot: the time-row text runs on odd
+            // ("нечётная") weeks, the row below it on even ("чётная") weeks —
             // even when both happen to be the exact same subject/teacher/room,
             // that still means "every other week", not "every week".
-            pushLesson(byGroup[gname][currentDay], rawHere, tp.startMin, tp.endMin, 'even');
-            pushLesson(byGroup[gname][currentDay], rawNext, tp.startMin, tp.endMin, 'odd');
+            pushLesson(byGroup[gname][currentDay], rawHere, tp.startMin, tp.endMin, 'odd');
+            pushLesson(byGroup[gname][currentDay], rawNext, tp.startMin, tp.endMin, 'even');
           } else if(hasHere){
             // Lone top cell. Merged over the slot -> every week. Left unmerged with
-            // the row below empty -> only on even weeks (its odd-week counterpart,
+            // the row below empty -> only on odd weeks (its even-week counterpart,
             // if any, sits in the lower cell of the neighbouring subgroup).
             var spareRowExists = !nextIsOwnTimeRow && (r3+1 < rows.length);
-            var evenOnly = useMerges && spareRowExists && !mergedDown[(r3+rng.s.r)+','+(col+rng.s.c)];
-            pushLesson(byGroup[gname][currentDay], rawHere, tp.startMin, tp.endMin, evenOnly ? 'even' : null);
+            var oddOnly = useMerges && spareRowExists && !mergedDown[(r3+rng.s.r)+','+(col+rng.s.c)];
+            pushLesson(byGroup[gname][currentDay], rawHere, tp.startMin, tp.endMin, oddOnly ? 'odd' : null);
           } else if(hasNext){
             // Only present in the lower cell — this specific subject only happens
-            // on odd weeks; the slot is free on even weeks.
-            pushLesson(byGroup[gname][currentDay], rawNext, tp.startMin, tp.endMin, 'odd');
+            // on even weeks; the slot is free on odd weeks.
+            pushLesson(byGroup[gname][currentDay], rawNext, tp.startMin, tp.endMin, 'even');
           }
         }
       }
