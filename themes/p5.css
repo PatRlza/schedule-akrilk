@@ -1,0 +1,826 @@
+/* ============================================
+   Стиль «Персона 5 / Metaverse»
+   Светлая версия = Comics (кремовая бумага, чёрный контур)
+   Тёмная версия  = Metaverse (чёрный фон, красный контур)
+
+   Подключение: <link rel="stylesheet" href="themes/p5.css">
+   Активация:   <html data-style="p5">  (ставит themes/styles.js)
+
+   SPECIFICITY: базовый блок (0,1,1) бьёт :root (0,1,0);
+   [data-theme] и [data-schedule-type] поднимают его до (0,2,1)/(0,3,1),
+   поэтому стиль перебивает и тему, и палитру СПО/ВО/Вечер/Маг.
+   ============================================ */
+
+/* ======================= ПАЛИТРА ======================= */
+
+/* --- светлая: Comics --- */
+html[data-style="p5"]{
+  --p5-ink:#0B0B0F;
+  --p5-ink-soft:rgba(11,11,15,.14);
+  --p5-paper:#EFE6D4;
+  --p5-red:#E8112D;
+  --p5-glow:rgba(232,17,45,.55);
+  --p5-shadow:3px 3px 0 var(--p5-ink);
+  --p5-shadow-lg:5px 5px 0 var(--p5-ink);
+  --p5-dots:rgba(11,11,15,.10);
+  --p5-lines:rgba(11,11,15,.055);
+
+  --primary:#E8112D;
+  --on-primary:#FFF7F2;
+  --primary-container:#FFD6DA;
+  --on-primary-container:#5E0011;
+  --secondary:#F0900B;
+  --secondary-container:#FFE1AE;
+  --on-secondary-container:#5C3600;
+  --accent-solid:#E8112D;
+  --on-accent-solid:#FFF7F2;
+
+  --bg:#EFE6D4;
+  --surface:#FFFCF4;
+  --surface-container:#F2E8D5;
+  --surface-container-high:#E7DBC3;
+  --outline:#0B0B0F;
+  --text:#0B0B0F;
+  --text-secondary:#4A4536;
+  --text-tertiary:#7B7462;
+  --done:#B7AF9D;
+  --error:#C1121F;
+  --error-bg:#FFE2E2;
+  --error-border:#E8112D;
+
+  --radius-lg:6px;
+  --radius-md:4px;
+  --radius-sm:3px;
+  --shadow:3px 3px 0 rgba(11,11,15,.92);
+}
+
+/* --- тёмная: Metaverse --- */
+html[data-style="p5"][data-theme="dark"]{
+  --p5-ink:#FF2B45;
+  --p5-ink-soft:rgba(255,43,69,.20);
+  --p5-paper:#0A0A0F;
+  --p5-red:#FF2B45;
+  --p5-glow:rgba(255,43,69,.45);
+  --p5-dots:rgba(255,255,255,.07);
+  --p5-lines:rgba(255,255,255,.045);
+
+  --primary:#FF2B45;
+  --on-primary:#12060A;
+  --primary-container:#5A0E1D;
+  --on-primary-container:#FFD3D9;
+  --secondary:#FFC46B;
+  --secondary-container:#5A3A00;
+  --on-secondary-container:#FFE7BC;
+  --accent-solid:#E01B34;
+  --on-accent-solid:#FFFFFF;
+
+  --bg:#0A0A0F;
+  --surface:#15151D;
+  --surface-container:#1E1E28;
+  --surface-container-high:#282834;
+  --outline:#3A3A48;
+  --text:#F1EEE6;
+  --text-secondary:#B2ADB9;
+  --text-tertiary:#8A8593;
+  --done:#464453;
+  --error:#FF8B8B;
+  --error-bg:#3A1420;
+  --error-border:#FF2B45;
+
+  --shadow:4px 4px 0 rgba(0,0,0,.6);
+}
+
+/* --- акценты разделов внутри P5 ---
+   СПО = красный (Joker), ВО = оранжевый (Skull),
+   Вечер = салатовый (Panther), Маг = фиолетовый (Violet). */
+html[data-style="p5"][data-schedule-type="vo"]{
+  --p5-red:#FF7A1A;
+  --p5-glow:rgba(255,122,26,.55);
+  --primary:#FF7A1A;--on-primary:#2A1100;
+  --primary-container:#FFDCBB;--on-primary-container:#5C2600;
+  --secondary:#C1121F;--secondary-container:#FFD0D0;--on-secondary-container:#5E0011;
+  --accent-solid:#FF7A1A;--on-accent-solid:#2A1100;
+}
+html[data-style="p5"][data-theme="dark"][data-schedule-type="vo"]{
+  --primary:#FF9142;--on-primary:#2A1100;
+  --primary-container:#6B3200;--on-primary-container:#FFDCBB;
+  --secondary:#FF6B6B;--secondary-container:#5E1414;--on-secondary-container:#FFD5D5;
+  --accent-solid:#F26A1B;--on-accent-solid:#FFFFFF;
+}
+html[data-style="p5"][data-schedule-type="evening"]{
+  --p5-red:#2FBF71;
+  --p5-glow:rgba(47,191,113,.55);
+  --primary:#2FBF71;--on-primary:#002A17;
+  --primary-container:#C4F2D8;--on-primary-container:#00381F;
+  --secondary:#6C5CE7;--secondary-container:#DED9FF;--on-secondary-container:#241A6B;
+  --accent-solid:#2FBF71;--on-accent-solid:#002A17;
+}
+html[data-style="p5"][data-theme="dark"][data-schedule-type="evening"]{
+  --primary:#5FE0A0;--on-primary:#002A17;
+  --primary-container:#054A2E;--on-primary-container:#C4F2D8;
+  --secondary:#BDB4FF;--secondary-container:#342B7A;--on-secondary-container:#E3DEFF;
+  --accent-solid:#28B468;--on-accent-solid:#FFFFFF;
+}
+html[data-style="p5"][data-schedule-type="mag"]{
+  --p5-red:#8B2FD6;
+  --p5-glow:rgba(139,47,214,.55);
+  --primary:#8B2FD6;--on-primary:#FFFFFF;
+  --primary-container:#EED7FF;--on-primary-container:#3F0060;
+  --secondary:#E0457B;--secondary-container:#FFD8E5;--on-secondary-container:#5E0A2B;
+  --accent-solid:#8B2FD6;--on-accent-solid:#FFFFFF;
+}
+html[data-style="p5"][data-theme="dark"][data-schedule-type="mag"]{
+  --primary:#C08BFF;--on-primary:#2E0050;
+  --primary-container:#4A1273;--on-primary-container:#EED7FF;
+  --secondary:#FF9DBB;--secondary-container:#5E1436;--on-secondary-container:#FFD8E5;
+  --accent-solid:#A63FD0;--on-accent-solid:#FFFFFF;
+}
+
+/* ======================= ФОН ======================= */
+
+/* halftone-точки + диагональная штриховка + красное пятно сверху */
+html[data-style="p5"] #app::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(120% 55% at 50% -12%, var(--p5-glow), transparent 72%),
+    radial-gradient(circle at center, var(--p5-dots) 1.1px, transparent 1.4px),
+    repeating-linear-gradient(134deg, var(--p5-lines) 0 2px, transparent 2px 10px);
+  background-size:100% 100%, 9px 9px, 100% 100%;
+  animation:p5-drift 26s linear infinite;
+}
+html[data-style="p5"] .screen{position:relative;}
+/* FIX stacking-context: .screen c z-index:1 душил карточку,
+   .lesson-scrim (fixed, z:15) темнил её вместе с раскрытой */
+html[data-style="p5"] #screen-main,
+html[data-style="p5"] .screen.active{position:relative;}
+html[data-style="p5"] .lesson.expanded{z-index:16;}
+@keyframes p5-drift{
+  0%{background-position:0 0, 0 0, 0 0;}
+  100%{background-position:0 0, 9px 18px, 141px 0;}
+}
+
+/* ======================= ПАНЕЛИ-КОМИКСЫ ======================= */
+
+html[data-style="p5"] .topbar,
+html[data-style="p5"] .day-tabs,
+html[data-style="p5"] .progress-card,
+html[data-style="p5"] .gh-card,
+html[data-style="p5"] .tile-upload,
+html[data-style="p5"] .sunday-info-card{
+  border:2.5px solid var(--p5-ink);
+  border-radius:var(--radius-md);
+  box-shadow:var(--p5-shadow-lg);
+  background:var(--surface);
+}
+html[data-style="p5"] .topbar{border-radius:4px 12px 4px 4px;}
+html[data-style="p5"] .day-tabs{box-shadow:var(--p5-shadow-lg);padding:8px;}
+
+/* плитки пар */
+/* ============ РВАНЫЕ КРАЯ ПЛИТКИ ============
+   clip-path вырезал бы box-shadow -> тень через drop-shadow,
+   она применяется уже после клипа и повторяет рваный контур.
+   4 разных полигона, чтобы сетка не была шаблонной. */
+html[data-style="p5"] .lesson{
+  --jag:polygon(1% 2%,30% 0,62% 2%,100% 0,99% 40%,100% 78%,98% 100%,68% 98%,34% 100%,2% 98%,0 62%,1.5% 30%);
+}
+html[data-style="p5"] .lesson:nth-child(4n+2){
+  --jag:polygon(0 1.5%,100% 0,99% 55%,96.5% 100%,40% 98%,0 100%,1.5% 50%);
+}
+html[data-style="p5"] .lesson:nth-child(4n+3){
+  --jag:polygon(2% 0,45% 2%,100% 0,98% 45%,100% 100%,55% 98%,0 100%,1.5% 52%);
+}
+html[data-style="p5"] .lesson:nth-child(4n+4){
+  --jag:polygon(0 2%,35% 0,70% 2%,100% 1%,100% 100%,88% 97%,74% 100%,58% 96.5%,42% 100%,26% 97%,10% 100%,0 98%);
+}
+html[data-style="p5"] .lesson-card{
+  border:2.5px solid var(--p5-ink);
+  border-left:7px solid var(--p5-ink);
+  border-radius:0;
+  clip-path:var(--jag);
+  filter:drop-shadow(5px 5px 0 var(--p5-ink));
+  background:var(--surface);
+}
+html[data-style="p5"] .lesson.expanded .lesson-card{
+  clip-path:var(--jag);
+  filter:drop-shadow(8px 8px 0 var(--p5-ink));
+}
+html[data-style="p5"] .lesson.is-done .lesson-card{
+  filter:drop-shadow(4px 4px 0 var(--p5-ink));
+}
+/* пунктирные (ghost/break) - jag только у сплошных */
+html[data-style="p5"] .lesson.is-ghost .lesson-card,
+html[data-style="p5"] .lesson.is-break .lesson-card{
+  clip-path:none;filter:none;border-radius:3px;
+}
+html[data-style="p5"] .lesson.is-done .lesson-card{
+  background:var(--surface-container);
+  box-shadow:none;border-color:var(--p5-ink);border-left-width:7px;opacity:.85;
+}
+html[data-style="p5"] .lesson.expanded .lesson-card{box-shadow:8px 8px 0 var(--p5-ink);}
+html[data-style="p5"] .lesson.is-ghost .lesson-card,
+html[data-style="p5"] .lesson.is-break .lesson-card{
+  border:2.5px dashed var(--p5-ink);border-radius:3px;background:transparent;box-shadow:none;opacity:1;
+}
+html[data-style="p5"] .lesson.is-break .lesson-subject{
+  text-transform:uppercase;letter-spacing:.6px;font-size:12.5px;font-weight:800;
+}
+html[data-style="p5"] .lesson-dot{border-radius:2px;transform:rotate(45deg);background:var(--p5-ink);}
+
+/* P5-вид полосы: срезанный угол + наклон под комикс */
+html[data-style="p5"] .lp-track{
+  height:9px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  border:1.5px solid var(--p5-ink);
+}
+html[data-style="p5"] .lp-fill{
+  background:
+    repeating-linear-gradient(115deg,rgba(0,0,0,.32) 0 3px,transparent 3px 8px),
+    linear-gradient(90deg,#b8141f 0%,#ff3b30 60%,#ffb347 100%);
+}
+html[data-style="p5"] .lesson .lp-bar{
+  transform:skewX(-11deg);transform-origin:left center;
+}
+html[data-style="p5"] .lesson .lp-pct{
+  transform:translateY(-50%) skewX(11deg);
+  font-weight:800;text-transform:uppercase;font-size:8.5px;
+}
+html[data-style="p5"] .lesson-line{background:var(--p5-ink);opacity:.35;width:2px;}
+html[data-style="p5"] .lesson.is-done .lesson-dot{background:var(--done);opacity:1;}
+html[data-style="p5"] .lesson.is-current .lesson-dot{
+  background:var(--primary);opacity:1;box-shadow:none;animation:p5-dot 1.6s ease-in-out infinite;
+}
+@keyframes p5-dot{0%,100%{transform:rotate(45deg) scale(1);}50%{transform:rotate(45deg) scale(1.35);}}
+
+/* ============ ПОЛОСА ПРОГРЕССА ПАРЫ (.lp-*) ============
+   Классы генерировались в lessonProgressParts(), но CSS
+   для них не существовал ни в одном файле -> голый div. */
+.lp-bar{position:relative;margin-top:7px;width:100%;}
+.lp-track{
+  position:relative;height:8px;width:100%;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,#14161b 0%,#0a0b0e 100%);
+  border:1px solid rgba(0,0,0,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 4px rgba(0,0,0,.7);
+}
+.lp-fill{
+  position:absolute;left:0;top:0;height:100%;width:0%;
+  background:linear-gradient(90deg,#b8141f 0%,#ff3b30 60%,#ffb347 100%);
+  box-shadow:0 0 7px rgba(255,59,48,.55),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:width .45s cubic-bezier(.22,.9,.25,1);
+}
+.lp-fill::after{
+  content:"";position:absolute;top:-2px;bottom:-2px;right:0;width:2px;
+  background:#ffd24a;box-shadow:0 0 8px 2px rgba(255,210,74,.8);
+}
+.lp-pct{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  font-size:9px;line-height:1;letter-spacing:.06em;color:#ffe9c7;
+  text-shadow:0 1px 0 #000,0 0 5px rgba(0,0,0,.9);pointer-events:none;
+}
+.lp-bar[data-state="next"] .lp-fill{background:linear-gradient(90deg,#2f7bd8,#5cc8ff);box-shadow:0 0 7px rgba(92,200,255,.5);}
+.lp-bar[data-state="done"] .lp-fill{background:linear-gradient(90deg,#3a3f47,#5d6470);}
+.lp-bar[data-state="done"] .lp-fill::after{display:none;}
+.lp-bar[data-state="now"] .lp-track{border-color:rgba(255,59,48,.75);}
+.lp-bar[data-state="now"] .lp-fill{animation:lp-live 1.1s linear infinite;}
+@keyframes lp-live{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45) saturate(1.2)}}
+
+/* текущая пара — «вызов маски» */
+html[data-style="p5"] .lesson.is-current .lesson-card{
+  outline:none;
+  border-color:var(--p5-ink);border-left-color:var(--primary);
+  box-shadow:var(--p5-shadow), 0 0 0 0 var(--p5-glow);
+  animation:p5-throb 2s ease-in-out infinite;
+}
+@keyframes p5-throb{
+  0%,100%{box-shadow:var(--p5-shadow), 0 0 0 0 var(--p5-glow);}
+  50%{box-shadow:var(--p5-shadow), 0 0 0 10px transparent;}
+}
+html[data-style="p5"] .lesson.is-break.is-current .lesson-card{
+  border:2.5px dashed var(--primary);background:var(--secondary-container);
+  box-shadow:var(--p5-shadow);
+}
+
+/* ======================= ТИПОГРАФИКА ======================= */
+
+html[data-style="p5"] .onboard h1,
+html[data-style="p5"] .picker-top h2,
+html[data-style="p5"] .group-btn,
+html[data-style="p5"] .term-title{
+  font-style:italic;text-transform:uppercase;letter-spacing:-.4px;font-weight:800;
+}
+html[data-style="p5"] .onboard h1{
+  transform:skewX(-7deg);font-size:25px;letter-spacing:-1px;
+  text-shadow:3px 3px 0 var(--primary);
+}
+html[data-style="p5"] .onboard h1{transform-origin:left center;}
+html[data-style="p5"] .group-btn{
+  font-size:22px;text-shadow:2px 2px 0 var(--p5-ink-soft);
+}
+html[data-style="p5"] .picker-top h2{transform:skewX(-7deg);font-size:21px;text-shadow:2px 2px 0 var(--primary);}
+html[data-style="p5"] .picker-top h2{transform-origin:left center;}
+html[data-style="p5"] .term-title{letter-spacing:.7px;}
+html[data-style="p5"] .lesson-subject{font-style:italic;font-weight:700;letter-spacing:-.2px;}
+html[data-style="p5"] .gh-label,
+html[data-style="p5"] .sheet-block-title,
+html[data-style="p5"] .qc-label,
+html[data-style="p5"] .block-label{letter-spacing:.9px;font-weight:800;}
+html[data-style="p5"] .progress-top .now{font-style:italic;font-weight:800;letter-spacing:-1px;}
+
+/* ======================= ЧИПЫ И КНОПКИ ======================= */
+
+html[data-style="p5"] .mode-btn,
+html[data-style="p5"] .vt-btn,
+html[data-style="p5"] .week-badge,
+html[data-style="p5"] .type-toggle,
+html[data-style="p5"] .search,
+html[data-style="p5"] .seg,
+html[data-style="p5"] .gh-expand-btn,
+html[data-style="p5"] .mf-btn,
+html[data-style="p5"] .mf-link,
+html[data-style="p5"] .sheet-mini-btn,
+html[data-style="p5"] .lesson-action-btn{
+  border:2px solid var(--p5-ink);
+  border-radius:4px;
+  box-shadow:2px 2px 0 var(--p5-ink);
+  background:var(--surface);
+}
+html[data-style="p5"] .seg{padding:4px;gap:5px;}
+html[data-style="p5"] .seg button{border-radius:2px;font-weight:800;letter-spacing:.3px;}
+html[data-style="p5"] .seg button.active{
+  background:var(--primary);color:var(--on-primary);
+  border-radius:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);
+}
+html[data-style="p5"] .mode-btn,html[data-style="p5"] .vt-btn,
+html[data-style="p5"] .type-toggle-btn,html[data-style="p5"] .week-badge{
+  font-weight:800;letter-spacing:.2px;
+}
+html[data-style="p5"] .type-toggle-btn.active,
+html[data-style="p5"] .mode-btn.active,
+html[data-style="p5"] .vt-btn.active{
+  background:var(--primary);color:var(--on-primary);border-radius:2px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);
+}
+html[data-style="p5"] .mode-btn:active,
+html[data-style="p5"] .vt-btn:active,
+html[data-style="p5"] .type-toggle-btn:active,
+html[data-style="p5"] .week-badge:active,
+html[data-style="p5"] .mf-btn:active{
+  transform:translate(2px,2px);box-shadow:0 0 0 var(--p5-ink);
+}
+html[data-style="p5"] .day-tab{
+  border-radius:3px;font-weight:700;
+  border:2px solid transparent;
+}
+html[data-style="p5"] .day-tab.active{
+  background:var(--primary);color:var(--on-primary);
+  border-color:var(--p5-ink);box-shadow:2px 2px 0 var(--p5-ink);
+}
+html[data-style="p5"] .day-tab .dot{border-radius:0;transform:rotate(45deg);width:6px;height:6px;top:5px;right:7px;}
+
+html[data-style="p5"] .btn{border-radius:4px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;font-size:14px;}
+html[data-style="p5"] .btn-filled{border:2.5px solid var(--p5-ink);box-shadow:4px 4px 0 var(--p5-ink);}
+html[data-style="p5"] .btn-filled:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--p5-ink);}
+html[data-style="p5"] .btn-tonal{border:2.5px solid var(--p5-ink);box-shadow:4px 4px 0 var(--p5-ink);}
+html[data-style="p5"] .btn-block{box-shadow:4px 4px 0 var(--p5-ink);}
+
+html[data-style="p5"] .group-item{
+  border:2.5px solid var(--p5-ink);border-radius:4px;box-shadow:var(--p5-shadow);
+  background:var(--surface);
+}
+html[data-style="p5"] .group-item:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--p5-ink);}
+html[data-style="p5"] .group-item.selected{border-color:var(--p5-ink);background:var(--primary-container);}
+html[data-style="p5"] .group-item .g-name{text-transform:uppercase;font-style:italic;letter-spacing:-.2px;}
+
+html[data-style="p5"] .status-chip,
+html[data-style="p5"] .lesson-note,
+html[data-style="p5"] .week-today-badge,
+html[data-style="p5"] .week-past-badge,
+html[data-style="p5"] .gh-card .gh-tag,
+html[data-style="p5"] .sheet-toggle-soon{
+  border-radius:2px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+}
+html[data-style="p5"] .status-chip{border:1.5px solid var(--p5-ink);}
+html[data-style="p5"] .status-done,html[data-style="p5"] .status-ghost{border-color:transparent;}
+html[data-style="p5"] .lesson-note{border:1.5px solid var(--p5-ink);}
+
+/* ======================= ПРОГРЕСС ======================= */
+
+html[data-style="p5"] .progress-track,
+html[data-style="p5"] .week-progress{
+  border-radius:2px;border:2px solid var(--p5-ink);background:var(--surface-container);
+}
+html[data-style="p5"] .progress-fill,
+html[data-style="p5"] .week-progress-fill{
+  border-radius:0;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.32) 0 6px, transparent 6px 13px),
+    linear-gradient(90deg, var(--primary), var(--secondary));
+  background-size:26px 100%, 100% 100%;
+  animation:p5-stripes 1s linear infinite;
+}
+@keyframes p5-stripes{0%{background-position:0 0, 0 0;}100%{background-position:26px 0, 0 0;}}
+
+/* ======================= ЛОГОТИП ======================= */
+
+html[data-style="p5"] .onboard-mark{
+  border-radius:4px;background:var(--primary);
+  border:2.5px solid var(--p5-ink);
+  box-shadow:4px 4px 0 var(--p5-ink);
+  transform:skewX(-7deg);cursor:pointer;
+}
+html[data-style="p5"] .onboard-mark svg{transform:skewX(7deg);}
+html[data-style="p5"] .onboard-mark:active{transform:skewX(-7deg) translate(3px,3px);box-shadow:1px 1px 0 var(--p5-ink);}
+
+/* ======================= ШТОРКА И СЛОИ ======================= */
+
+html[data-style="p5"] .sheet{
+  border-radius:14px 14px 0 0;
+  border-top:3px solid var(--p5-ink);
+  box-shadow:0 -10px 0 var(--p5-ink-soft), 0 -22px 40px rgba(0,0,0,.28);
+}
+html[data-style="p5"] .sheet-handle{border-radius:2px;background:var(--p5-ink);opacity:.55;}
+html[data-style="p5"] .sheet-info{border-bottom:2px solid var(--p5-ink);border-bottom-style:dashed;}
+html[data-style="p5"] .sheet-row{border-radius:3px;font-weight:600;}
+html[data-style="p5"] .sheet-row:active{background:var(--surface-container);}
+html[data-style="p5"] .switch{border-radius:3px;border:2px solid var(--p5-ink);}
+html[data-style="p5"] .switch .switch-knob{border-radius:1px;}
+html[data-style="p5"] .week-info-row{border:2px solid var(--p5-ink);border-radius:4px;box-shadow:2px 2px 0 var(--p5-ink);}
+html[data-style="p5"] #net-banner{border-radius:4px;border-width:2.5px;box-shadow:4px 4px 0 var(--p5-ink);}
+html[data-style="p5"] .disc-card{border:2.5px solid var(--p5-ink);border-radius:6px;}
+html[data-style="p5"] .disc-btn{border-radius:4px;}
+html[data-style="p5"] .main-footer{border-top:2px dashed var(--p5-ink);}
+
+/* ======================= АНИМАЦИИ ПОЯВЛЕНИЯ ======================= */
+
+html[data-style="p5"] #content.rise .lesson{
+  animation:p5-slam .36s cubic-bezier(.16,.86,.42,1) both;
+}
+html[data-style="p5"] #content.rise .lesson:nth-child(1){animation-delay:.02s}
+html[data-style="p5"] #content.rise .lesson:nth-child(2){animation-delay:.06s}
+html[data-style="p5"] #content.rise .lesson:nth-child(3){animation-delay:.10s}
+html[data-style="p5"] #content.rise .lesson:nth-child(4){animation-delay:.14s}
+html[data-style="p5"] #content.rise .lesson:nth-child(5){animation-delay:.18s}
+html[data-style="p5"] #content.rise .lesson:nth-child(6){animation-delay:.22s}
+html[data-style="p5"] #content.rise .lesson:nth-child(7){animation-delay:.26s}
+html[data-style="p5"] #content.rise .lesson:nth-child(8){animation-delay:.30s}
+html[data-style="p5"] #content.rise .lesson:nth-child(9){animation-delay:.34s}
+html[data-style="p5"] #content.rise .lesson:nth-child(10){animation-delay:.38s}
+html[data-style="p5"] #content.rise .lesson:nth-child(11){animation-delay:.42s}
+html[data-style="p5"] #content.rise .lesson:nth-child(n+12){animation-delay:.46s}
+
+@keyframes p5-slam{
+  0%{opacity:0;transform:translate(-22px,-14px) rotate(-2.4deg) scale(1.05);}
+  62%{opacity:1;transform:translate(3px,2px) rotate(.5deg) scale(.995);}
+  100%{opacity:1;transform:translate(0,0) rotate(0) scale(1);}
+}
+
+/* шапка и карточки — влёт сверху с наклоном */
+html[data-style="p5"] .screen.active .topbar{animation:p5-drop .42s cubic-bezier(.18,.9,.4,1) both;}
+html[data-style="p5"] .screen.active .toggles-row{animation:p5-drop .42s cubic-bezier(.18,.9,.4,1) .07s both;}
+html[data-style="p5"] .screen.active .day-tabs{animation:p5-drop .42s cubic-bezier(.18,.9,.4,1) .13s both;}
+html[data-style="p5"] .screen.active .progress-card{animation:p5-drop .45s cubic-bezier(.18,.9,.4,1) .18s both;}
+@keyframes p5-drop{
+  0%{opacity:0;transform:translateY(-16px) skewX(-3deg) scale(1.03);}
+  100%{opacity:1;transform:translateY(0) skewX(0) scale(1);}
+}
+
+/* экран входа: логотип догруживается ударом */
+html[data-style="p5"] .screen.active .onboard-top-row{animation:p5-jag-in .5s cubic-bezier(.2,1.5,.4,1) both;}
+@keyframes p5-jag-in{
+  0%{opacity:0;transform:translateX(-40px) skewX(-14deg) scale(.8);}
+  70%{transform:translateX(4px) skewX(2deg) scale(1.04);}
+  100%{opacity:1;transform:none;}
+}
+
+/* ======================= ПЛАН ГЛУБИНЫ (ПАРАЛЛАКС) =======================
+   Второй фон живёт отдельным элементом внутри #app (строит styles.js),
+   а не четвёртым градиентом в #app::before: там один background-position
+   тянет все три слоя синхронно, здесь он независим.
+   Порядок в корне отрисовки: #app::before (halftone) → #p5-depth →
+   .screen (relative, z-index:auto, позже в дереве) → контент.
+   z-index:-1 здесь НЕ годится: у #app свой непрозрачный background:var(--bg),
+   слой ушёл бы под него и остался бы видим только по бокам от 480px. */
+
+html[data-style="p5"] #p5-depth{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  background-image:
+    /* крупный halftone — второй план, шаг в 5 раз больше первого */
+    radial-gradient(circle at center, var(--p5-dots) 2.2px, transparent 3px),
+    /* редкие красные искры между планами */
+    radial-gradient(circle at 17% 34%, rgba(232,17,45,.09) 0 2px, transparent 3px),
+    radial-gradient(circle at 73% 71%, rgba(232,17,45,.07) 0 2px, transparent 3px),
+    /* диагональ под другим углом, чем 134deg в #app::before */
+    repeating-linear-gradient(107deg, rgba(255,255,255,.030) 0 1px, transparent 1px 17px);
+  background-size:47px 47px, 213px 181px, 157px 239px, 100% 100%;
+  animation:p5-depth-drift 64s linear infinite;
+}
+@keyframes p5-depth-drift{
+  /* 47/17/53/47 — целые периоды, возврат к 0 0 бесшовный */
+  0%  {background-position:0 0, 0 0, 0 0, 0 0;}
+  100%{background-position:47px 94px, -213px 181px, 157px -239px, -34px 0;}
+}
+/* призрачный сдвиг при ударе: план глубины дёргается сильнее фона */
+html[data-style="p5"].p5-attack #p5-depth{animation:p5-depth-kick .66s linear 1;}
+@keyframes p5-depth-kick{
+  0%{transform:scale(1.05) translate(0,0);}
+  22%{transform:scale(1.09) translate(-9px,5px);}
+  100%{transform:scale(1) translate(0,0);}
+}
+
+/* ======================= ALL-OUT ATTACK ======================= */
+
+html[data-style="p5"] #app::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255,255,255,.92), rgba(255,255,255,0) 52%),
+    repeating-conic-gradient(from 8deg at 50% 42%, var(--p5-red) 0 2.4deg, transparent 2.4deg 8deg);
+}
+html[data-style="p5"].p5-attack #app::after{
+  animation:p5-attack .66s cubic-bezier(.16,.9,.2,1) 1;
+}
+@keyframes p5-attack{
+  0%{opacity:0;transform:scale(1.6) skewX(-9deg) rotate(-6deg);}
+  7%{opacity:1;transform:scale(1.1) skewX(-3deg) rotate(-2deg);filter:invert(1) hue-rotate(150deg);}
+  13%{opacity:1;transform:scale(1.05) skewX(0) rotate(0);filter:invert(0);}
+  46%{opacity:.74;transform:scale(1) skewX(3deg) rotate(2deg);}
+  100%{opacity:0;transform:scale(.97) skewX(7deg) rotate(3deg);}
+}
+
+/* ---- диагональные лезвия: html::after свободен (класс на <html>) ---- */
+html[data-style="p5"].p5-attack::after{
+  content:"";position:fixed;inset:-25%;z-index:61;pointer-events:none;opacity:0;
+  background:
+    linear-gradient(74deg,transparent 0 41%,var(--p5-ink) 41% 42.6%,transparent 42.6%),
+    linear-gradient(74deg,transparent 0 47%,var(--p5-red) 47% 51%,transparent 51%),
+    linear-gradient(74deg,transparent 0 55%,#fff 55% 56.2%,transparent 56.2%),
+    linear-gradient(74deg,transparent 0 60%,var(--p5-ink) 60% 61.2%,transparent 61.2%),
+    linear-gradient(74deg,transparent 0 66%,var(--p5-red) 66% 67%,transparent 67%);
+  animation:p5-blade .66s cubic-bezier(.15,.9,.2,1) 1;
+}
+@keyframes p5-blade{
+  0%{opacity:0;transform:translateX(-42%) skewX(-18deg) scaleX(2.4);}
+  9%{opacity:1;}
+  38%{opacity:.92;transform:translateX(0) skewX(-8deg) scaleX(1);}
+  100%{opacity:0;transform:translateX(34%) skewX(5deg) scaleX(.75);}
+}
+/* ---- удар по тону кадра ---- */
+html[data-style="p5"].p5-attack #app::before{
+  animation:p5-tone .66s linear 1;
+}
+@keyframes p5-tone{
+  0%{opacity:.55;filter:saturate(2.4) contrast(1.3);}
+  12%{opacity:.7;filter:saturate(3) contrast(1.45);}
+  50%{opacity:.4;filter:saturate(1.6) contrast(1.1);}
+  100%{opacity:1;filter:none;}
+}
+
+/* вспышка по самим панелям */
+html[data-style="p5"].p5-attack .lesson-card,
+html[data-style="p5"].p5-attack .topbar,
+html[data-style="p5"].p5-attack .day-tabs{animation:p5-shake .58s cubic-bezier(.25,.9,.3,1) 1;}
+html[data-style="p5"].p5-attack .lesson-card{animation:p5-jolt .58s cubic-bezier(.2,.9,.25,1) 1;}
+@keyframes p5-jolt{
+  0%{transform:translate(0,0) skewX(0) scale(1);}
+  10%{transform:translate(-5px,3px) skewX(-5deg) scale(1.025);}
+  24%{transform:translate(4px,-3px) skewX(3deg) scale(.995);}
+  42%{transform:translate(-3px,-2px) skewX(-2deg) scale(1.01);}
+  62%{transform:translate(2px,1px) skewX(1deg);}
+  100%{transform:translate(0,0) skewX(0) scale(1);}
+}
+@keyframes p5-shake{
+  0%{transform:translate(0,0);}
+  15%{transform:translate(-3px,2px);}
+  30%{transform:translate(3px,-2px);}
+  45%{transform:translate(-2px,-1px);}
+  60%{transform:translate(2px,1px);}
+  100%{transform:translate(0,0);}
+}
+
+/* ======================= ПРОЧЕЕ ======================= */
+
+html[data-style="p5"] ::selection{background:var(--primary);color:var(--on-primary);}
+html[data-style="p5"] .onboard-mark{transition:box-shadow .1s ease, transform .1s ease;}
+html[data-style="p5"] .progress-fill{transition:width .8s ease;}
+
+/* ---------------- глобально (нужны и в «Классике») ---------------- */
+
+/* свотч в меню стилей */
+.style-swatch{
+  display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;
+  vertical-align:-1px;border:1.5px solid var(--p5-ink,#0B0B0F);
+  box-shadow:1px 1px 0 rgba(0,0,0,.35);
+}
+html[data-theme="dark"] .style-swatch{border-color:#000;}
+
+/* тост включения стиля */
+.apstyles-toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:70;
+  transform:translateX(-50%) skewX(-7deg) translateY(20px);opacity:0;
+  display:flex;flex-direction:column;gap:2px;
+  background:#E8112D;color:#fff;border:2.5px solid #0B0B0F;
+  box-shadow:5px 5px 0 #0B0B0F;border-radius:4px;
+  padding:11px 20px;pointer-events:none;
+  animation:apstyles-toast-in .34s cubic-bezier(.2,1.4,.4,1) both;
+}
+.apstyles-toast > span{display:block;transform:skewX(7deg);}
+.apstyles-toast-main{
+  font-style:italic;font-weight:800;text-transform:uppercase;font-size:16px;letter-spacing:-.3px;
+  text-shadow:2px 2px 0 rgba(0,0,0,.35);
+}
+.apstyles-toast-sub{font-size:11px;font-weight:600;opacity:.88;letter-spacing:.3px;}
+.apstyles-toast.out{animation:apstyles-toast-out .26s ease both;}
+@keyframes apstyles-toast-in{
+  0%{opacity:0;transform:translateX(-50%) skewX(-7deg) translateY(26px) scale(.9);}
+  100%{opacity:1;transform:translateX(-50%) skewX(-7deg) translateY(0) scale(1);}
+}
+@keyframes apstyles-toast-out{
+  0%{opacity:1;transform:translateX(-50%) skewX(-7deg) translateY(0);}
+  100%{opacity:0;transform:translateX(-50%) skewX(-7deg) translateY(18px);}
+}
+
+/* ======================= КОЛЕСО АТАКИ =======================
+   Дубль шести целей шапки: две в .topbar (#settings-btn, #group-switch-btn),
+   три в .toggles-row (#mode-teacher-btn, #view-toggle, #week-badge),
+   шестая - полосой (#day-tabs). Собрать их в круг перемещением DOM нельзя,
+   у них три разных родителя, поэтому пункты - дублёры действий:
+   клик по реальной цели через querySelector, иконки - cloneNode из живых кнопок.
+   Триггер - long-press 420 мс на любую цель (bindWheel, styles.js).
+
+   Стили БЕЗ префикса html[data-style] - нужны и в «Классике», p5-надстройки
+   идут сверху. Та же конвенция, что у .apstyles-toast.
+   z-index:90 - выше вспышки (60/61) и всего ряда штор, чьи уровни неизвестны.
+   ================================================================ */
+
+#attack-wheel{
+  position:fixed;inset:0;z-index:90;
+  opacity:0;pointer-events:none;
+  transition:opacity .16s ease;
+}
+#attack-wheel.open{opacity:1;pointer-events:auto;}
+
+/* ---- подложка: гаситель + вращающийся конус ---- */
+.aw-backdrop{position:absolute;inset:0;overflow:hidden;}
+.aw-backdrop::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(11,11,15,.86) 0 26%, rgba(11,11,15,.62) 58%, rgba(11,11,15,.5) 100%);
+}
+.aw-backdrop::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:230vmax;height:230vmax;
+  transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg at 50% 50%,
+    rgba(232,17,45,.16) 0 1.6deg, transparent 1.6deg 9deg);
+  animation:aw-conic 22s linear infinite;
+}
+@keyframes aw-conic{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+/* ---- спицы ----
+   rotate(a) → сдвиг наружу → counter-rotate: система координат .aw-face
+   остаётся совпадающей с экранной, поэтому translateY внутри face -
+   это «снизу вверх» по экрану, а не по повёрнутой оси. */
+.aw-spoke{
+  position:absolute;left:50%;top:50%;
+  width:124px;height:56px;
+  margin:0;padding:0;border:0;background:none;
+  transform:
+    translate(-50%,-50%)
+    rotate(var(--aw-a,0deg))
+    translateY(calc(-1 * var(--aw-r,90px)))
+    rotate(calc(-1 * var(--aw-a,0deg)));
+  -webkit-tap-highlight-color:transparent;
+}
+.aw-face{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;
+  background:var(--aw-c,#E8112D);
+  color:var(--aw-fg,#fff);
+  border:0;
+  clip-path:polygon(11% 0,100% 0,89% 100%,0 100%);
+  box-shadow:0 0 0 2.5px #0B0B0F;
+  transform:translateY(72px) scale(.72);
+  opacity:0;
+}
+/* ломаные: чётные и нечётные режут разные углы */
+.aw-spoke:nth-child(even) .aw-face{clip-path:polygon(0 0,89% 0,100% 100%,11% 100%);}
+.aw-ic{display:flex;align-items:center;justify-content:center;height:19px;}
+.aw-ic svg{width:18px;height:18px;display:block;
+  stroke:currentColor;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;}
+.aw-lb{
+  font-size:9.5px;line-height:1;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+
+/* ---- вылет: снизу вверх, по очереди ---- */
+#attack-wheel.open .aw-face{
+  animation:aw-in .34s cubic-bezier(.16,1.3,.3,1) both;
+  animation-delay:calc(var(--i,0) * .045s);
+}
+@keyframes aw-in{
+  0%{opacity:0;transform:translateY(72px) scale(.72) skewX(-9deg);}
+  58%{opacity:1;transform:translateY(-7px) scale(1.05) skewX(3deg);}
+  100%{opacity:1;transform:translateY(0) scale(1) skewX(0);}
+}
+/* ---- хаб: он же закрытие, он же сама атака ---- */
+.aw-hub{
+  position:absolute;left:50%;top:50%;z-index:3;
+  width:84px;height:84px;margin:0;padding:0;
+  transform:translate(-50%,-50%);
+  border:0;background:none;-webkit-tap-highlight-color:transparent;
+}
+.aw-hub-face{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:#0B0B0F;color:#fff;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+}
+.aw-hub-face::before{
+  content:"";position:absolute;inset:4px;
+  background:#E8112D;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+}
+.aw-hub-x{
+  position:relative;font-size:11px;font-weight:900;letter-spacing:.08em;
+  text-transform:uppercase;font-style:italic;
+  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.5);
+}
+#attack-wheel.open .aw-hub{animation:aw-hub-in .4s cubic-bezier(.2,1.5,.35,1) both;}
+@keyframes aw-hub-in{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-40deg);}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);}
+}
+#attack-wheel.open .aw-hub-face::before{animation:aw-hub-live 1.4s ease-in-out infinite .4s;}
+@keyframes aw-hub-live{0%,100%{filter:brightness(1);}50%{filter:brightness(1.28);}}
+
+/* ---- p5-надстройки: жёсткая тень, разноцвет по номеру спицы ---- */
+html[data-style="p5"] .aw-face{
+  border:2.5px solid #0B0B0F;
+  box-shadow:5px 5px 0 #0B0B0F;
+  font-family:"Roboto Mono",ui-monospace,monospace;
+}
+html[data-style="p5"] .aw-spoke:nth-child(6n+1) .aw-face{--aw-c:#E8112D;--aw-fg:#fff;}
+html[data-style="p5"] .aw-spoke:nth-child(6n+2) .aw-face{--aw-c:#0B0B0F;--aw-fg:#FFD24A;}
+html[data-style="p5"] .aw-spoke:nth-child(6n+3) .aw-face{--aw-c:#FFD24A;--aw-fg:#0B0B0F;}
+html[data-style="p5"] .aw-spoke:nth-child(6n+4) .aw-face{--aw-c:#fff;--aw-fg:#0B0B0F;}
+html[data-style="p5"] .aw-spoke:nth-child(6n+5) .aw-face{--aw-c:#B3121C;--aw-fg:#FFE9C7;}
+html[data-style="p5"] .aw-spoke:nth-child(6n+6) .aw-face{--aw-c:#1B1B23;--aw-fg:#5CC8FF;}
+html[data-style="p5"] .aw-lb{font-weight:700;letter-spacing:.07em;}
+html[data-style="p5"] .aw-hub-face{box-shadow:0 0 0 3px #FFD24A, 7px 7px 0 rgba(0,0,0,.55);}
+
+/* узкий экран: только запас по подписи, радиусы задаёт JS */
+@media (max-width:360px){
+  .aw-spoke{width:112px;height:52px;}
+  .aw-lb{font-size:9px;}
+}
+
+/* отклик логотипа-пасхалки */
+.apstyles-mark.apstyles-jag{animation:apstyles-jag .45s cubic-bezier(.2,1.5,.4,1);}
+@keyframes apstyles-jag{
+  0%{transform:skewX(-7deg) rotate(0) scale(1);}
+  35%{transform:skewX(-16deg) rotate(-8deg) scale(1.18);}
+  70%{transform:skewX(-2deg) rotate(4deg) scale(.96);}
+  100%{transform:skewX(-7deg) rotate(0) scale(1);}
+}
+
+/* ======================= УВАЖЕНИЕ К REDUCED MOTION ======================= */
+@media (prefers-reduced-motion: reduce){
+  html[data-style="p5"] #app::before{animation:none;}
+  html[data-style="p5"] .progress-fill,
+  html[data-style="p5"] .week-progress-fill{animation:none;}
+  html[data-style="p5"] .lesson.is-current .lesson-card,
+  html[data-style="p5"] .lesson.is-current .lesson-dot{animation:none;}
+  html[data-style="p5"] #content.rise .lesson,
+  html[data-style="p5"] .screen.active .topbar,
+  html[data-style="p5"] .screen.active .toggles-row,
+  html[data-style="p5"] .screen.active .day-tabs,
+  html[data-style="p5"] .screen.active .progress-card,
+  html[data-style="p5"] .screen.active .onboard-top-row{animation-duration:.01s;}
+  /* лезвия html::after — тот же тормоз, что и штатной вспышки */
+  html[data-style="p5"].p5-attack::after{animation-duration:.2s;}
+  html[data-style="p5"].p5-attack #app::after{animation-duration:.2s;}
+  /* p5-tone крутит filter по фону: под reduced motion гасим целиком,
+     drift и так выключен правилом выше */
+  html[data-style="p5"].p5-attack #app::before{animation:none;}
+  html[data-style="p5"].p5-attack .lesson-card,
+  html[data-style="p5"].p5-attack .topbar,
+  html[data-style="p5"].p5-attack .day-tabs{animation:none;}
+  /* полоса прогресса пары: снялся и бегущий пульс "сейчас",
+     и плавный набор ширины */
+  html[data-style="p5"] .lp-bar[data-state="now"] .lp-fill{animation:none;}
+  html[data-style="p5"] .lp-fill{transition-duration:.01s;}
+  /* план глубины: свой infinite и свой кик на вспышке */
+  html[data-style="p5"] #p5-depth{animation:none;}
+  html[data-style="p5"].p5-attack #p5-depth{animation:none;}
+  /* колесо: конус вокруг хаба крутится вечно, вылет спиц - не вечно */
+  .aw-backdrop::after{animation:none;}
+  #attack-wheel.open .aw-hub-face::before{animation:none;}
+  #attack-wheel.open .aw-face{animation-duration:.01s;}
+  #attack-wheel{transition-duration:.01s;}
+}

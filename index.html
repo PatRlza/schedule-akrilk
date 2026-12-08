@@ -7,9 +7,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234B4ADB'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(11 11) scale(1.75)'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M3 9h18M8 4v5'/%3E%3Cpath d='M7.5 14h2M7.5 17h2M11.5 14h2M11.5 17h2M15.5 14h2M15.5 17h2'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="theme-color" content="#4B4ADB">
 <link rel="stylesheet" href="fonts/fonts.css">
+<!-- Стили оформления: <html data-style="..."> — см. themes/styles.js -->
+<link rel="stylesheet" href="themes/p5.css">
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="teachers-data.js"></script>
+<script src="themes/styles.js"></script>
 <style>
   :root{
     --primary:#4B4ADB;
@@ -998,6 +1001,12 @@
   </button>
 
   <div class="sheet-block">
+    <div class="sheet-block-title">Стиль оформления</div>
+    <div class="seg" id="style-seg" role="radiogroup" aria-label="Стиль оформления"></div>
+    <div class="sheet-note">Стиль меняет весь внешний вид сразу: палитру, панели, шрифты и анимации. Светлая и тёмная тема продолжают работать внутри стиля. Пасхалка: нажмите на логотип на экране входа.</div>
+  </div>
+
+  <div class="sheet-block">
     <div class="sheet-block-title">Тема оформления</div>
     <div class="seg" id="theme-seg" role="radiogroup" aria-label="Тема оформления">
       <button type="button" data-theme-mode="system">Системная</button>
@@ -1515,7 +1524,7 @@
       return ANDROID[name].apply(ANDROID, Array.prototype.slice.call(arguments, 1));
     }catch(e){ return undefined; }
   }
-  var prefs = { theme:'system', demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
+  var prefs = { theme:'system', style:'default', demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
   var tickTimer=null;
   var BREAK_MIN_GAP = 15;   // minutes — shorter gaps are just passing time between pairs
   var BREAK_MAX_GAP = 100000; // effectively no cap — any free stretch gets its own tile now
@@ -1586,6 +1595,7 @@
       if(+p.remindMin>=1 && +p.remindMin<=1440) prefs.remindMin = Math.round(+p.remindMin);
       prefs.demoEnabled = !!p.demoEnabled;
       if(SCHEDULE_TYPES[p.scheduleType]) prefs.scheduleType = p.scheduleType;
+      if(p.style==='default' || (window.AppStyles && window.AppStyles.styles.some(function(s){ return s.id===p.style; }))) prefs.style = p.style;
     }catch(e){}
     prefs.demoEnabled = false; // demo mode is temporarily disabled in the UI — never honor a stored "on"
   }
@@ -1837,6 +1847,7 @@
     if(id!=='screen-pick') state.pickForDefault = false;
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     $(id).classList.add('active');
+    if(window.AppStyles) window.AppStyles.onScreenChange(id);
   }
   function esc(s){
     return (s||'').toString().replace(/[&<>"']/g, function(c){
@@ -2771,6 +2782,24 @@
     return null;
   }
   function pctOf(now, from, to){ return Math.max(0, Math.min(100, (now-from)/(to-from)*100)); }
+
+  // Прогресс конкретной пары — та же логика, что и у полосы дня,
+  // только отрезок взят по beginning/end этой пары. Полоска кладётся
+  // внутрь плитки; стили .lp-* живут глобально (и в «Классике» тоже).
+  function lessonProgressParts(o, status, relation){
+    if(relation!=='today') return null;
+    if(!o || o.isGhost) return null;
+    if(o.startMin==null || o.endMin==null || o.endMin<=o.startMin) return null;
+    var nm = nowMinutes();
+    var pct, st;
+    if(nm < o.startMin){ pct = 0; st = 'upcoming'; }
+    else if(nm >= o.endMin){ pct = 100; st = 'done'; }
+    else { pct = (nm - o.startMin)/(o.endMin - o.startMin)*100; st = 'current'; }
+    return { bar: '<div class="lp-bar lp-'+st+'">'+
+      '<div class="lp-track"><div class="lp-fill" style="width:'+pct.toFixed(1)+'%"></div></div>'+
+      '<b class="lp-pct">'+Math.round(pct)+'%</b>'+
+    '</div>' };
+  }
   // Блок «мини-перемена» внутри плитки: полоска из двух половин и подпись
   // Мини-перемена у пары, которая идёт прямо сейчас:
   //   bar  — тонкая полоска прогресса (две половины и перемена между ними) в самом верху плитки;
@@ -2824,10 +2853,12 @@
         var lineCls='lesson is-break';
         if(status==='done') lineCls+=' is-done';
         if(status==='current') lineCls+=' is-current';
+        var lpBreak = lessonProgressParts(item, status, relation);
         html += '<li class="'+lineCls+'" style="animation-delay:'+(idx*35)+'ms">'+
           '<div class="lesson-time"><div>'+minToLabel(item.startMin)+'</div><div class="end">'+minToLabel(item.endMin)+'</div></div>'+
           '<div class="lesson-rail"><div class="lesson-dot"></div>'+(isLast?'':'<div class="lesson-line"></div>')+'</div>'+
           '<div class="lesson-card">'+
+            (lpBreak ? lpBreak.bar : '')+
             '<div class="lesson-head">'+chip+'<div class="lesson-subject">'+BREAK_ICON+esc(item.label)+'</div></div>'+
           '</div>'+
         '</li>';
@@ -2866,6 +2897,7 @@
       var tappable = !l.isGhost && l.startMin!=null;
       var key = lessonKey(day, l);
       var bp = bellParts(l, status);
+      var lp = lessonProgressParts(l, status, relation);
       var isExpanded = tappable && !!expandedLessonKeys[key];
       var lineCls2 = 'lesson';
       if(status==='done') lineCls2+=' is-done';
@@ -2880,6 +2912,7 @@
         '</div>'+
         '<div class="lesson-rail"><div class="lesson-dot"></div>'+(isLast?'':'<div class="lesson-line"></div>')+'</div>'+
         '<div class="lesson-card">'+
+          (lp ? lp.bar : '')+
           (bp ? bp.bar : '')+
           '<div class="lesson-head">'+lchip+'<div class="lesson-subject">'+esc(l.subject||'Занятие')+'</div></div>'+
           (metaParts.length? '<div class="lesson-meta">'+metaParts.join(' · ')+'</div>':'')+
@@ -3693,6 +3726,29 @@
   }
   function closeSheet(){ closeGenericSheet('settings-sheet','scrim'); }
 
+  // Мост для радиального меню стилей (themes/styles.js).
+  // Лучи не видят локальные функции IIFE, поэтому отдают им эти точки входа.
+  window.__p5hooks = {
+    settings: openSheet,
+    week: openWeekSheet,
+    group: function(){ $('group-switch-btn').click(); },
+    theme: function(){
+      var seg = $('theme-seg');
+      var btns = seg ? seg.querySelectorAll('button') : [];
+      if(!btns.length) return;
+      var next = 0;
+      for(var i=0; i<btns.length; i++){
+        if(btns[i].classList.contains('active')){ next = (i+1) % btns.length; break; }
+      }
+      btns[next].click();
+    },
+    row: function(id){
+      var run = function(){ var b = document.getElementById(id); if(b) b.click(); };
+      if($('settings-sheet').classList.contains('show')) run();
+      else { openSheet(); setTimeout(run, 320); }
+    }
+  };
+
   $('settings-btn').addEventListener('click', openSheet);
   $('group-switch-btn').addEventListener('click', function(){
     markInteraction();
@@ -3807,6 +3863,8 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content', bg);
     if(ANDROID) bridgeCall('setSystemBars', theme==='dark', bg);
+    // Стили оформления (themes/styles.js) могут иметь свой цвет системных полос
+    if(window.AppStyles) window.AppStyles.syncChrome();
   }
   $('theme-seg').addEventListener('click', function(e){
     var btn = e.target.closest('button[data-theme-mode]');
@@ -4244,6 +4302,12 @@
     currentType = SCHEDULE_TYPES[prefs.scheduleType] ? prefs.scheduleType : 'spo';
     if(prefs.myGroup && SCHEDULE_TYPES[prefs.myGroup.type]){ currentType = prefs.myGroup.type; prefs.scheduleType = currentType; }
     applyTheme();
+    if(window.AppStyles){
+      window.AppStyles.init({
+        current: prefs.style,
+        onChange: function(id){ prefs.style = id; savePrefs(); }
+      });
+    }
     applyScheduleTypeTheme();
     renderTypeSwitchUI();
     applyDemoSwitch();
