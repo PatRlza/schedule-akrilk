@@ -198,7 +198,7 @@ window.AppStyles = (function(){
 
     document.addEventListener('pointerdown', function(e){
       if(current !== 'p5' || reducedMotion()) return;
-      var hit = e.target && e.target.closest ? e.target.closest('.p5-cmd, .day-tab, .type-toggle-btn, .mode-btn, .vt-btn, .week-badge, .gh-card, .group-item, .lesson.is-tappable .lesson-card, .btn, .topbar, .progress-card') : null;
+      var hit = e.target && e.target.closest ? e.target.closest('.day-tab, .type-toggle-btn, .mode-btn, .vt-btn, .week-badge, .gh-card, .group-item, .lesson.is-tappable .lesson-card, .btn, .topbar, .progress-card') : null;
       if(!hit) return;
       spawnHitSpark(e.clientX, e.clientY);
     }, { passive: true });
@@ -430,6 +430,7 @@ window.AppStyles = (function(){
   var drumVel = 0;
   var drumRaf = 0;
   var drumRayPool = {};
+  var drumStyleCache = {};
   var drumGeo = null;
   var drumSuppressClick = false;
   var drumLiveTimer = 0;
@@ -565,12 +566,21 @@ window.AppStyles = (function(){
 
     if(sheet){
       var dragging = false;
+      var dragStartX = 0;
       var dragStartY = 0;
+      var dragStartAngle = 0;
       var dragStartPos = 0;
       var dragMoved = false;
-      var lastY = 0;
+      var lastAngle = 0;
       var lastT = 0;
-      var velY = 0;
+      var velDegPerMs = 0;
+
+      var angleDegAt = function(cx, cy){
+        var ox = (drumGeo && drumGeo.ox) ? drumGeo.ox : ((window.innerWidth || 375) - 32);
+        var oy = (drumGeo && drumGeo.oy) ? drumGeo.oy : ((window.innerHeight || 667) * 0.5);
+        var dxLeft = Math.max(64, ox - cx);
+        return Math.atan2(cy - oy, dxLeft) * 180 / Math.PI;
+      };
 
       sheet.addEventListener('click', function(e){
         if(drumSuppressClick){
@@ -580,37 +590,44 @@ window.AppStyles = (function(){
         }
       }, true);
 
-      var onStart = function(clientY, target){
+      var onStart = function(clientX, clientY, target){
         if(current !== 'p5' || !sheet.classList.contains('show')) return;
         if(isDrumLocked()) return;
         if(target && target.closest && target.closest('#p5-cmd-close, .p5-drum-nav')) return;
         cancelDrumAnim();
         dragging = true;
         dragMoved = false;
+        dragStartX = clientX;
         dragStartY = clientY;
-        lastY = clientY;
+        dragStartAngle = angleDegAt(clientX, clientY);
+        lastAngle = dragStartAngle;
         lastT = performance.now();
-        velY = 0;
+        velDegPerMs = 0;
         dragStartPos = drumPos;
       };
 
-      var onMove = function(clientY){
+      var onMove = function(clientX, clientY){
         if(!dragging) return;
+        var dx = clientX - dragStartX;
         var dy = clientY - dragStartY;
+        var curAngle = angleDegAt(clientX, clientY);
         var now = performance.now();
-        var dt = Math.max(6, now - lastT);
-        var instVel = (clientY - lastY) / dt;
-        velY = velY * 0.45 + instVel * 0.55;
-        lastY = clientY;
+        var dt = Math.max(4, now - lastT);
+        var instVel = (curAngle - lastAngle) / dt;
+        velDegPerMs = velDegPerMs * 0.45 + instVel * 0.55;
+        lastAngle = curAngle;
         lastT = now;
-        if(!dragMoved && Math.abs(dy) > 7){
+        if(!dragMoved && (dx * dx + dy * dy) > 25){
           dragMoved = true;
           drumSuppressClick = true;
+          dragStartAngle = curAngle;
+          dragStartPos = drumPos;
           if(arena) arena.classList.add('p5-drum-live');
+          if(drumGeo) drumGeo.isLive = true;
         }
         if(dragMoved){
-          var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
-          drumPos = dragStartPos - dy / sy;
+          var stepDeg = (drumGeo && drumGeo.stepAngleDeg) ? drumGeo.stepAngleDeg : 28.5;
+          drumPos = dragStartPos - (curAngle - dragStartAngle) / stepDeg;
           drumTarget = drumPos;
           renderDrum(false);
         }
@@ -620,9 +637,9 @@ window.AppStyles = (function(){
         if(!dragging) return;
         dragging = false;
         if(dragMoved){
-          var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
+          var stepDeg = (drumGeo && drumGeo.stepAngleDeg) ? drumGeo.stepAngleDeg : 28.5;
           var sinceLast = performance.now() - lastT;
-          var releaseVel = sinceLast > 90 ? 0 : (-velY / sy) * 1.18;
+          var releaseVel = sinceLast > 90 ? 0 : (-velDegPerMs / stepDeg) * 1.05;
           startDrumCoast(releaseVel);
           setTimeout(function(){ drumSuppressClick = false; }, 120);
         }
@@ -631,11 +648,11 @@ window.AppStyles = (function(){
       sheet.addEventListener('pointerdown', function(e){
         if(e.pointerType === 'touch') return;
         if(e.button !== 0) return;
-        onStart(e.clientY, e.target);
+        onStart(e.clientX, e.clientY, e.target);
       });
       window.addEventListener('pointermove', function(e){
         if(!dragging || e.pointerType === 'touch') return;
-        onMove(e.clientY);
+        onMove(e.clientX, e.clientY);
       });
       window.addEventListener('pointerup', function(e){
         if(!dragging || e.pointerType === 'touch') return;
@@ -649,13 +666,13 @@ window.AppStyles = (function(){
       sheet.addEventListener('touchstart', function(e){
         var t = e.touches && e.touches[0];
         if(!t) return;
-        onStart(t.clientY, e.target);
+        onStart(t.clientX, t.clientY, e.target);
       }, { passive: true });
       window.addEventListener('touchmove', function(e){
         if(!dragging) return;
         var t = e.touches && e.touches[0];
         if(!t) return;
-        onMove(t.clientY);
+        onMove(t.clientX, t.clientY);
       }, { passive: true });
       window.addEventListener('touchend', onEnd, { passive: true });
       window.addEventListener('touchcancel', onEnd, { passive: true });
@@ -737,6 +754,7 @@ window.AppStyles = (function(){
     var svg = document.getElementById('p5-vinyl-svg');
     if(!svg) return;
     vinylBuilt = true;
+    svg.setAttribute('shape-rendering', 'optimizeSpeed');
     var ns = 'http://www.w3.org/2000/svg';
     function addEl(tag, attrs){
       var el = document.createElementNS(ns, tag);
@@ -775,9 +793,14 @@ window.AppStyles = (function(){
 
   function renderDrum(isIntro){
     if(current !== 'p5' || !drumGeo) return;
-    var arena = document.getElementById('p5-radial-arena');
-    var beamsSvg = document.getElementById('p5-ray-beams');
+    var arena = drumGeo.arena || document.getElementById('p5-radial-arena');
+    var beamsSvg = drumGeo.beamsSvg || document.getElementById('p5-ray-beams');
     if(!arena || !beamsSvg) return;
+
+    if(!isIntro && !drumGeo.isLive){
+      drumGeo.isLive = true;
+      arena.classList.add('p5-drum-live');
+    }
 
     var keys = drumGeo.keys;
     var n = keys.length;
@@ -785,7 +808,7 @@ window.AppStyles = (function(){
     var R = drumGeo.R;
     var stepAngleDeg = drumGeo.stepAngleDeg;
 
-    var rotor = document.getElementById('p5-vinyl-rotor');
+    var rotor = drumGeo.rotor || document.getElementById('p5-vinyl-rotor');
     if(rotor){
       var vinylDeg = drumPos * stepAngleDeg;
       rotor.style.transform = 'rotate(' + vinylDeg.toFixed(2) + 'deg) translateZ(0)';
@@ -801,6 +824,8 @@ window.AppStyles = (function(){
         if(keys.indexOf(k) < 0){
           b.classList.add('p5-cmd-hidden');
           b.classList.remove('is-center');
+          b.style.transform = '';
+          b.style.opacity = '';
           if(drumRayPool[k]) drumRayPool[k].style.display = 'none';
         }
       });
@@ -808,10 +833,13 @@ window.AppStyles = (function(){
 
     var introDelays = [120, 88, 56, 24, 60, 92, 124];
 
-    keys.forEach(function(key, idx){
-      var btn = drumGeo.btnPool[key] || arena.querySelector('.p5-cmd[data-ray="' + key + '"]');
+    for(var idx = 0; idx < n; idx++){
+      var key = keys[idx];
+      var btn = drumGeo.btnPool[key];
       var poly = drumRayPool[key];
-      if(!btn) return;
+      if(!btn) continue;
+
+      var c = drumStyleCache[key] || (drumStyleCache[key] = {});
 
       if(isIntro){
         btn.classList.toggle('p5-tone-paper', idx % 2 === 1);
@@ -828,19 +856,32 @@ window.AppStyles = (function(){
       var adeg = Math.abs(thetaDeg);
 
       if(adeg >= 90){
-        if(!btn.classList.contains('p5-cmd-hidden')){
+        if(c.hidden !== true){
+          c.hidden = true;
+          c.isCenter = false;
           btn.classList.add('p5-cmd-hidden');
           btn.classList.remove('is-center');
+          btn.style.transform = '';
+          btn.style.opacity = '';
         }
-        if(poly && poly.style.display !== 'none') poly.style.display = 'none';
-        return;
+        if(poly && c.polyDisplay !== 'none'){
+          c.polyDisplay = 'none';
+          poly.style.display = 'none';
+        }
+        continue;
       }
 
       var t = Math.min(1, adeg / 90);
       var isCenter = adeg < (stepAngleDeg * 0.35);
 
-      if(btn.classList.contains('p5-cmd-hidden')) btn.classList.remove('p5-cmd-hidden');
-      btn.classList.toggle('is-center', isCenter);
+      if(c.hidden !== false){
+        c.hidden = false;
+        btn.classList.remove('p5-cmd-hidden');
+      }
+      if(c.isCenter !== isCenter){
+        c.isCenter = isCenter;
+        btn.classList.toggle('is-center', isCenter);
+      }
 
       var scale = isQr ? (1.02 - 0.18 * t) : (1.03 - 0.20 * Math.pow(t, 1.12));
       var thetaRad = thetaDeg * Math.PI / 180;
@@ -856,15 +897,25 @@ window.AppStyles = (function(){
         : Math.max(0, 0.94 * (1 - Math.pow((t - 0.48) / 0.52, 1.45)));
       var z = Math.round(14 - t * 10);
 
-      btn.style.setProperty('--tx', absX.toFixed(1) + 'px');
-      btn.style.setProperty('--ty', absY.toFixed(1) + 'px');
-      btn.style.setProperty('--cmd-tilt', tilt.toFixed(2) + 'deg');
-      btn.style.setProperty('--cmd-scale', scale.toFixed(3));
-      btn.style.setProperty('--cmd-opa', opa.toFixed(3));
-      btn.style.setProperty('--cmd-dark', darkAlpha.toFixed(3));
-      btn.style.setProperty('--cmd-z', String(z));
+      var zStr = String(z);
+      if(c.z !== zStr){
+        c.z = zStr;
+        btn.style.zIndex = zStr;
+      }
+      var darkQ = Math.round(darkAlpha * 50) / 50;
+      if(c.dark !== darkQ){
+        c.dark = darkQ;
+        btn.style.setProperty('--cmd-dark', darkQ.toFixed(2));
+      }
 
       if(isIntro){
+        btn.style.transform = '';
+        btn.style.opacity = '';
+        btn.style.setProperty('--tx', absX.toFixed(1) + 'px');
+        btn.style.setProperty('--ty', absY.toFixed(1) + 'px');
+        btn.style.setProperty('--cmd-tilt', tilt.toFixed(2) + 'deg');
+        btn.style.setProperty('--cmd-scale', scale.toFixed(3));
+        btn.style.setProperty('--cmd-opa', opa.toFixed(3));
         btn.style.setProperty('--shoot-x', (ox - absX).toFixed(1) + 'px');
         btn.style.setProperty('--shoot-y', (oy - absY).toFixed(1) + 'px');
         var slotIdx = Math.max(0, Math.min(6, Math.round(d) + 3));
@@ -872,21 +923,32 @@ window.AppStyles = (function(){
         var hitRot = ((slotIdx % 2 === 0 ? 1 : -1) * (3.2 + (slotIdx % 2) * 1.4)).toFixed(1) + 'deg';
         btn.style.setProperty('--p5-delay', delayMs + 'ms');
         btn.style.setProperty('--hit-r', hitRot);
+      }else{
+        btn.style.transform =
+          'translate3d(' + absX.toFixed(1) + 'px,' + absY.toFixed(1) + 'px,0) translate(-50%,-50%) rotate(' + tilt.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+        btn.style.opacity = opa.toFixed(3);
       }
 
       if(poly){
-        if(poly.style.display === 'none') poly.style.display = 'block';
-        poly.style.opacity = opa.toFixed(3);
-        poly.style.transform = 'rotate(' + tilt.toFixed(2) + 'deg)';
-        poly.classList.toggle('is-center', isCenter);
+        if(c.polyDisplay !== 'block'){
+          c.polyDisplay = 'block';
+          poly.style.display = 'block';
+        }
+        poly.setAttribute('opacity', opa.toFixed(3));
+        poly.setAttribute('transform', 'rotate(' + tilt.toFixed(2) + ' ' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ')');
+        if(c.polyCenter !== isCenter){
+          c.polyCenter = isCenter;
+          poly.classList.toggle('is-center', isCenter);
+        }
       }
-    });
+    }
 
     if(isIntro){
       if(drumLiveTimer) clearTimeout(drumLiveTimer);
       drumLiveTimer = setTimeout(function(){
         var ar = document.getElementById('p5-radial-arena');
         if(ar) ar.classList.add('p5-drum-live');
+        if(drumGeo) drumGeo.isLive = true;
       }, 370);
     }
   }
@@ -951,8 +1013,13 @@ window.AppStyles = (function(){
     beamsSvg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
     beamsSvg.setAttribute('width', String(vw));
     beamsSvg.setAttribute('height', String(vh));
+    beamsSvg.setAttribute('preserveAspectRatio', 'none');
+    beamsSvg.setAttribute('shape-rendering', 'optimizeSpeed');
+    beamsSvg.style.width = vw + 'px';
+    beamsSvg.style.height = vh + 'px';
     while(beamsSvg.firstChild) beamsSvg.removeChild(beamsSvg.firstChild);
     drumRayPool = {};
+    drumStyleCache = {};
     var btnPool = {};
 
     var ns = 'http://www.w3.org/2000/svg';
@@ -982,7 +1049,7 @@ window.AppStyles = (function(){
         lx.toFixed(1) + ',' + (oy - halfEnd).toFixed(1) + ' ' +
         ox.toFixed(1) + ',' + (oy - halfTip).toFixed(1)
       );
-      rayPoly.style.transformOrigin = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+      rayPoly.setAttribute('transform', 'rotate(0 ' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ')');
       beamsSvg.appendChild(rayPoly);
       drumRayPool[key] = rayPoly;
     });
@@ -990,6 +1057,10 @@ window.AppStyles = (function(){
     drumGeo = {
       keys: keys,
       btnPool: btnPool,
+      arena: arena,
+      beamsSvg: beamsSvg,
+      rotor: document.getElementById('p5-vinyl-rotor'),
+      isLive: arena.classList.contains('p5-drum-live'),
       ox: ox, oy: oy,
       R: R,
       wBase: wBase, hBase: hBase,

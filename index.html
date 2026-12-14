@@ -1157,13 +1157,13 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ПРОЕКТ</span><span class="p5-cmd-sub">информация</span></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" style="--p5-i:7;--p5-tile-shadow:var(--p5-accent, #E8112D)">
+      <a class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=a68590260%40gmail.com&amp;su=%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%3A%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B%20%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B8" target="_blank" rel="noopener noreferrer" style="--p5-i:7;--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FF4259">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.94 4.6 18.6 20.36c-.25 1.1-.9 1.37-1.83.85l-5.06-3.73-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.16 9.4-8.5c.41-.36-.09-.56-.63-.2L6.3 13.1l-5.02-1.57c-1.09-.34-1.11-1.09.23-1.61L20.57 3.6c.91-.34 1.7.2 1.37 1z"/></svg>
         </span>
         <span class="p5-cmd-classic">Вопросы и ошибки</span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">СВЯЗЬ</span><span class="p5-cmd-sub">вопросы и баги</span></span>
-      </button>
+      </a>
 
       <div class="android-only" id="android-settings">
         <button class="sheet-row p5-cmd" data-ray="notify" id="open-notify-sheet" style="--p5-i:8;--p5-tile-shadow:#5CC8FF">
@@ -4977,8 +4977,17 @@
   });
 
   var CONTACT_MAIL = 'a68590260@gmail.com';
-  function openContact(){
-    window.location.href = 'mailto:'+CONTACT_MAIL+'?subject='+encodeURIComponent('Расписание: вопросы и ошибки');
+  var CONTACT_GMAIL_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(CONTACT_MAIL)+'&su='+encodeURIComponent('Расписание: вопросы и ошибки');
+  function openContact(e){
+    if(e && e.currentTarget && e.currentTarget.tagName === 'A') return;
+    var a = document.createElement('a');
+    a.href = CONTACT_GMAIL_URL;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
   $('sheet-contact').addEventListener('click', openContact);
   $('mf-contact').addEventListener('click', openContact);
