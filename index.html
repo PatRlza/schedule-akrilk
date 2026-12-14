@@ -141,6 +141,7 @@
   }
   .screen{display:none;flex-direction:column;flex:1;min-height:100vh;}
   .screen.active{display:flex;}
+  #screen-main{overflow-x:clip;}
   button{font-family:inherit;cursor:pointer;}
   ::selection{background:var(--primary-container);}
 
@@ -3513,6 +3514,163 @@
     $('day-tabs').style.display = mode==='week' ? 'none' : '';
     renderContentDispatch();
   });
+
+  // Горизонтальный свайп влево/вправо для переключения дней (только в режиме «День»)
+  (function(){
+    var mainEl = $('screen-main');
+    var box = $('content');
+    if(!mainEl || !box) return;
+    var active = false;
+    var axis = null;
+    var startX = 0, startY = 0, startT = 0, lastDx = 0;
+    var suppressClick = false;
+    var animTimer = 0;
+
+    function canSwipe(target){
+      if(!mainEl.classList.contains('active')) return false;
+      if(state.viewMode !== 'day' || !state.parsed) return false;
+      if(searchOpen) return false;
+      if(document.querySelector('.scrim.show, .sheet.show, #lesson-scrim.show, #disclaimer.show, #attack-wheel.open, #content .lesson.expanded')) return false;
+      if(target && target.closest){
+        if(target.closest('input, textarea, select')) return false;
+        var dt = target.closest('.day-tabs');
+        if(dt && dt.scrollWidth > dt.clientWidth + 2) return false;
+      }
+      return displayDayOrder().length > 1;
+    }
+
+    function resetBox(animate){
+      clearTimeout(animTimer);
+      if(animate){
+        box.style.transition = 'transform .18s cubic-bezier(.16,1,.3,1), opacity .18s ease';
+        box.style.transform = 'translate3d(0,0,0)';
+        box.style.opacity = '1';
+        animTimer = setTimeout(function(){
+          box.style.transition = '';
+          box.style.transform = '';
+          box.style.opacity = '';
+        }, 190);
+      } else {
+        box.style.transition = '';
+        box.style.transform = '';
+        box.style.opacity = '';
+      }
+    }
+
+    function stepDay(dir){
+      var days = displayDayOrder();
+      if(days.length < 2) return;
+      var idx = days.indexOf(state.viewedDay);
+      if(idx < 0) idx = 0;
+      var nextIdx = (idx + dir + days.length) % days.length;
+      state.viewedDay = days[nextIdx];
+      markInteraction();
+      if(state.viewedDay === 'ВОСКРЕСЕНЬЕ' && Date.now() - annFetchedAt > 5*60*1000) refreshAnnouncements();
+      renderDayTabs();
+      resetBox(false);
+      renderContentDispatch();
+      box.style.transition = 'none';
+      box.style.transform = 'translate3d(' + (dir > 0 ? '48px' : '-48px') + ',0,0)';
+      box.style.opacity = '0.35';
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          box.style.transition = 'transform .2s cubic-bezier(.16,1,.3,1), opacity .2s ease';
+          box.style.transform = 'translate3d(0,0,0)';
+          box.style.opacity = '1';
+          clearTimeout(animTimer);
+          animTimer = setTimeout(function(){
+            box.style.transition = '';
+            box.style.transform = '';
+            box.style.opacity = '';
+          }, 210);
+        });
+      });
+    }
+
+    mainEl.addEventListener('click', function(e){
+      if(suppressClick){
+        suppressClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+
+    mainEl.addEventListener('touchstart', function(e){
+      if(!e.touches || e.touches.length !== 1 || !canSwipe(e.target)){
+        active = false;
+        return;
+      }
+      var t = e.touches[0];
+      active = true;
+      axis = null;
+      startX = t.clientX;
+      startY = t.clientY;
+      startT = performance.now();
+      lastDx = 0;
+    }, { passive: true });
+
+    mainEl.addEventListener('touchmove', function(e){
+      if(!active) return;
+      if(!e.touches || e.touches.length !== 1){
+        active = false;
+        if(axis === 'x') resetBox(true);
+        axis = null;
+        return;
+      }
+      var t = e.touches[0];
+      var dx = t.clientX - startX;
+      var dy = t.clientY - startY;
+      lastDx = dx;
+      if(axis === null){
+        var ax = Math.abs(dx), ay = Math.abs(dy);
+        if(ay > 10 && ay >= ax * 0.9){
+          axis = 'y';
+          active = false;
+          return;
+        }
+        if(ax > 14 && ax > ay * 1.35){
+          axis = 'x';
+          suppressClick = true;
+          clearTimeout(animTimer);
+          box.style.transition = 'none';
+        } else {
+          return;
+        }
+      }
+      if(axis === 'x'){
+        var shifted = Math.max(-76, Math.min(76, dx * 0.38));
+        var opa = Math.max(0.55, 1 - Math.abs(shifted) / 220);
+        box.style.transform = 'translate3d(' + shifted.toFixed(1) + 'px,0,0)';
+        box.style.opacity = opa.toFixed(3);
+      }
+    }, { passive: true });
+
+    var onTouchEnd = function(){
+      if(!active) return;
+      active = false;
+      if(axis === 'x'){
+        axis = null;
+        var dt = performance.now() - startT;
+        var trigger = Math.abs(lastDx) >= 50 || (dt < 260 && Math.abs(lastDx) >= 28);
+        if(trigger){
+          stepDay(lastDx < 0 ? 1 : -1);
+        } else {
+          resetBox(true);
+        }
+        setTimeout(function(){ suppressClick = false; }, 120);
+      }
+      axis = null;
+    };
+
+    mainEl.addEventListener('touchend', onTouchEnd, { passive: true });
+    mainEl.addEventListener('touchcancel', function(){
+      if(!active && axis !== 'x') return;
+      active = false;
+      if(axis === 'x') resetBox(true);
+      axis = null;
+      setTimeout(function(){ suppressClick = false; }, 120);
+    }, { passive: true });
+  })();
 
   // Tap a lesson tile to reveal its alarm/calendar shortcuts. Delegated on
   // the container so it keeps working across re-renders.
