@@ -489,13 +489,13 @@
   /* Плавное обновление по таймеру: плитки не перерисовываются, а только мягко меняют яркость там, где изменился текст/статус */
   @keyframes tickfade{0%{opacity:.35;}100%{opacity:1;}}
   .tick-fade{animation:tickfade .9s ease;}
-  .lesson-card, .status-chip{transition:background-color .6s ease, box-shadow .6s ease, color .6s ease;}
+  .lesson-card, .status-chip{transition:background-color .4s ease, color .4s ease;}
   .progress-fill, .week-progress-fill{transition:width .8s ease;}
   .lesson-time{
     flex-shrink:0;width:56px;padding-top:16px;text-align:right;
-    font-family:'Roboto Mono',monospace;font-size:12px;color:var(--text-tertiary);line-height:1.5;
+    font-family:'Roboto Mono',monospace;font-size:12px;color:var(--text-secondary);font-weight:500;line-height:1.5;
   }
-  .lesson-time .end{color:#C3C2CE;}
+  .lesson-time .end{color:var(--text-tertiary);font-weight:400;}
   .lesson-rail{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:20px;}
   .lesson-dot{width:10px;height:10px;border-radius:50%;background:var(--outline);flex-shrink:0;}
   .lesson-line{width:2px;flex:1;background:var(--outline);margin-top:2px;min-height:16px;}
@@ -520,9 +520,11 @@
   .status-done{background:transparent;color:var(--text-tertiary);}
   .status-ghost{background:transparent;color:var(--text-tertiary);font-style:italic;}
 
-  .lesson.is-done .lesson-card{background:var(--surface-container);box-shadow:none;}
-  .lesson.is-done .lesson-subject{color:var(--text-secondary);}
+  .lesson.is-done:not(.expanded) .lesson-card{background:var(--surface-container);box-shadow:none;}
+  .lesson.is-done:not(.expanded) .lesson-subject{color:var(--text-secondary);}
   .lesson.is-done .lesson-dot{background:var(--done);}
+  .lesson.is-done.expanded .lesson-card{background:var(--surface);}
+  .lesson.is-done.expanded .lesson-subject{color:var(--text);}
   .lesson.is-current .lesson-card{outline:3px solid var(--secondary);outline-offset:-3px;}
   .lesson.is-current .lesson-dot{background:var(--secondary);box-shadow:0 0 0 4px var(--secondary-container);}
 
@@ -1097,7 +1099,7 @@
       <button type="button" class="p5-drum-nav p5-only-cmd" id="p5-drum-up" aria-label="Прокрутить вверх">▲</button>
       <button type="button" class="p5-drum-nav p5-only-cmd" id="p5-drum-down" aria-label="Прокрутить вниз">▼</button>
 
-      <button class="sheet-row p5-cmd" data-ray="mygroup" id="open-mygroup" style="--p5-i:0;--p5-tile-shadow:#E8112D">
+      <button class="sheet-row p5-cmd" data-ray="mygroup" id="open-mygroup" style="--p5-i:0;--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </span>
@@ -1131,7 +1133,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ФАЙЛ</span><span class="p5-cmd-sub">загрузить .xls</span></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="share" id="sheet-share" style="--p5-i:4;--p5-tile-shadow:#E8112D">
+      <button class="sheet-row p5-cmd" data-ray="share" id="sheet-share" style="--p5-i:4;--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#5FE0A0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
         </span>
@@ -1155,7 +1157,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ПРОЕКТ</span><span class="p5-cmd-sub">информация</span></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" style="--p5-i:7;--p5-tile-shadow:#E8112D">
+      <button class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" style="--p5-i:7;--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FF4259">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.94 4.6 18.6 20.36c-.25 1.1-.9 1.37-1.83.85l-5.06-3.73-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.16 9.4-8.5c.41-.36-.09-.56-.63-.2L6.3 13.1l-5.02-1.57c-1.09-.34-1.11-1.09.23-1.61L20.57 3.6c.91-.34 1.7.2 1.37 1z"/></svg>
         </span>
@@ -1252,7 +1254,7 @@
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ПОДЕЛИТЬСЯ</span><span class="p5-cmd-sub">отправить ссылку…</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-this" id="p5-sub-share-save-this" style="--p5-tile-shadow:#E8112D">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-this" id="p5-sub-share-save-this" style="--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         </span>
@@ -1288,7 +1290,7 @@
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ОТПРАВИТЬ</span><span class="p5-cmd-sub">фото · след. неделя</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="share" data-ray="share-back" id="p5-sub-share-back" style="--p5-tile-shadow:#E8112D">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="share" data-ray="share-back" id="p5-sub-share-back" style="--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FFFDF7">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </span>
@@ -1308,7 +1310,7 @@
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ТЁМНАЯ</span><span class="p5-cmd-sub">тёмный фон картинки</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="imgtheme" data-ray="img-back" id="p5-sub-img-back" style="--p5-tile-shadow:#E8112D">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="imgtheme" data-ray="img-back" id="p5-sub-img-back" style="--p5-tile-shadow:var(--p5-accent, #E8112D)">
         <span class="p5-cmd-badge" style="--p5-ring:#FFFDF7">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </span>
@@ -1872,7 +1874,7 @@
       return ANDROID[name].apply(ANDROID, Array.prototype.slice.call(arguments, 1));
     }catch(e){ return undefined; }
   }
-  var prefs = { theme:'system', style:'default', demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
+  var prefs = { theme:'light', style:'p5', p5LightInitV1:false, demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
   var tickTimer=null;
   var BREAK_MIN_GAP = 15;   // minutes — shorter gaps are just passing time between pairs
   var BREAK_MAX_GAP = 100000; // effectively no cap — any free stretch gets its own tile now
@@ -1931,11 +1933,19 @@
 
   async function loadPrefs(){
     var raw = await kvGet(PREFS_KEY);
-    if(!raw) return;
+    if(!raw){
+      prefs.theme = 'light';
+      prefs.style = 'p5';
+      prefs.p5LightInitV1 = true;
+      savePrefs();
+      return;
+    }
+    var migrated = false;
     try{
       var p = JSON.parse(raw);
       if(p.theme==='dark' || p.theme==='light' || p.theme==='system') prefs.theme = p.theme;
       if(p.style==='default' || p.style==='p5') prefs.style = p.style;
+      prefs.p5LightInitV1 = !!p.p5LightInitV1;
       prefs.remind = !!p.remind;
       prefs.notifyNew = p.notifyNew !== false;
       prefs.notifyNews = p.notifyNews !== false;
@@ -1945,7 +1955,14 @@
       prefs.demoEnabled = !!p.demoEnabled;
       if(SCHEDULE_TYPES[p.scheduleType]) prefs.scheduleType = p.scheduleType;
     }catch(e){}
+    if(!prefs.p5LightInitV1){
+      prefs.style = 'p5';
+      prefs.theme = 'light';
+      prefs.p5LightInitV1 = true;
+      migrated = true;
+    }
     prefs.demoEnabled = false; // demo mode is temporarily disabled in the UI — never honor a stored "on"
+    if(migrated) savePrefs();
   }
   async function savePrefs(){
     try{ await kvSet(PREFS_KEY, JSON.stringify(prefs)); }catch(e){}
@@ -5279,25 +5296,27 @@
   // ---------- boot ----------
   (async function init(){
     await loadPrefs();
-    maybeShowDisclaimer();      // окно «неофициальный проект» — один раз, поверх любого экрана
-    await loadWeekCalendar();
-    await loadSftiFromCache();
-    refreshSfti();
-    await loadAnnouncementsFromCache();
-    refreshAnnouncements();
     currentType = SCHEDULE_TYPES[prefs.scheduleType] ? prefs.scheduleType : 'spo';
     if(prefs.myGroup && SCHEDULE_TYPES[prefs.myGroup.type]){ currentType = prefs.myGroup.type; prefs.scheduleType = currentType; }
+    if(prefs.style === 'p5') document.documentElement.setAttribute('data-style', 'p5');
+    else document.documentElement.removeAttribute('data-style');
     applyTheme();
     applyScheduleTypeTheme();
     renderTypeSwitchUI();
     applyDemoSwitch();
     if(window.AppStyles){
       window.AppStyles.init({
-        current: prefs.style || 'default',
+        current: prefs.style || 'p5',
         onChange: function(id){ prefs.style = id; savePrefs(); syncP5RayLabels(); }
       });
       syncP5RayLabels();
     }
+    maybeShowDisclaimer();      // окно «неофициальный проект» — один раз, поверх любого экрана
+    await loadWeekCalendar();
+    await loadSftiFromCache();
+    refreshSfti();
+    await loadAnnouncementsFromCache();
+    refreshAnnouncements();
 
     var saved = await loadStateRaw();
     var isStale = saved && saved.parserVersion !== PARSER_VERSION;

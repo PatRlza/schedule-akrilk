@@ -96,11 +96,19 @@ window.AppStyles = (function(){
     var el = doc();
     var sheet = document.getElementById('settings-sheet');
     var sheetOpen = !!(sheet && sheet.classList.contains('show'));
-    el.classList.remove('p5-attack');
-    wipeEl.classList.remove('p5-wiping');
-    void wipeEl.offsetWidth;
-    if(!sheetOpen) el.classList.add('p5-attack');
-    wipeEl.classList.add('p5-wiping');
+    var wasAttack = el.classList.contains('p5-attack');
+    var wasWiping = wipeEl.classList.contains('p5-wiping');
+    if(wasAttack) el.classList.remove('p5-attack');
+    if(wasWiping) wipeEl.classList.remove('p5-wiping');
+    if(wasAttack || wasWiping){
+      requestAnimationFrame(function(){
+        if(!sheetOpen) el.classList.add('p5-attack');
+        if(wipeEl) wipeEl.classList.add('p5-wiping');
+      });
+    }else{
+      if(!sheetOpen) el.classList.add('p5-attack');
+      wipeEl.classList.add('p5-wiping');
+    }
     if(wipeTimer) clearTimeout(wipeTimer);
     wipeTimer = setTimeout(function(){
       el.classList.remove('p5-attack');
@@ -419,6 +427,7 @@ window.AppStyles = (function(){
   var raysBound = false;
   var drumPos = 0;
   var drumTarget = 0;
+  var drumVel = 0;
   var drumRaf = 0;
   var drumRayPool = {};
   var drumGeo = null;
@@ -452,24 +461,53 @@ window.AppStyles = (function(){
       cancelAnimationFrame(drumRaf);
       drumRaf = 0;
     }
+    drumVel = 0;
     if(drumLiveTimer){
       clearTimeout(drumLiveTimer);
       drumLiveTimer = 0;
     }
   }
 
+  function startDrumCoast(velStepsPerMs){
+    cancelDrumAnim();
+    if(isDrumLocked()) return;
+    drumVel = Math.max(-0.042, Math.min(0.042, velStepsPerMs));
+    if(Math.abs(drumVel) < 0.00035){
+      drumVel = 0;
+      return;
+    }
+    var arena = document.getElementById('p5-radial-arena');
+    if(arena) arena.classList.add('p5-drum-live');
+    var prevT = performance.now();
+    var step = function(now){
+      var dt = Math.max(1, Math.min(40, now - prevT));
+      prevT = now;
+      drumPos += drumVel * dt;
+      drumVel *= Math.pow(0.930, dt / 16.67);
+      drumTarget = drumPos;
+      renderDrum(false);
+      if(Math.abs(drumVel) < 0.00018){
+        drumVel = 0;
+        drumRaf = 0;
+        return;
+      }
+      drumRaf = requestAnimationFrame(step);
+    };
+    drumRaf = requestAnimationFrame(step);
+  }
+
   function animateDrumTo(target){
+    cancelDrumAnim();
     drumTarget = target;
-    if(drumRaf) return;
     var step = function(){
       var diff = drumTarget - drumPos;
-      if(Math.abs(diff) < 0.01){
+      if(Math.abs(diff) < 0.006){
         drumPos = drumTarget;
         drumRaf = 0;
         renderDrum(false);
         return;
       }
-      drumPos += diff * 0.42;
+      drumPos += diff * 0.34;
       renderDrum(false);
       drumRaf = requestAnimationFrame(step);
     };
@@ -482,7 +520,7 @@ window.AppStyles = (function(){
     if(current !== 'p5' || !sheet || !sheet.classList.contains('show')) return;
     if(isDrumLocked()) return;
     if(arena) arena.classList.add('p5-drum-live');
-    var base = drumRaf ? drumTarget : Math.round(drumPos);
+    var base = (drumRaf && drumVel === 0) ? drumTarget : drumPos;
     animateDrumTo(base + delta);
   }
 
@@ -533,7 +571,6 @@ window.AppStyles = (function(){
       var lastY = 0;
       var lastT = 0;
       var velY = 0;
-      var wheelAccum = 0;
 
       sheet.addEventListener('click', function(e){
         if(drumSuppressClick){
@@ -561,8 +598,9 @@ window.AppStyles = (function(){
         if(!dragging) return;
         var dy = clientY - dragStartY;
         var now = performance.now();
-        var dt = Math.max(8, now - lastT);
-        velY = (clientY - lastY) / dt;
+        var dt = Math.max(6, now - lastT);
+        var instVel = (clientY - lastY) / dt;
+        velY = velY * 0.45 + instVel * 0.55;
         lastY = clientY;
         lastT = now;
         if(!dragMoved && Math.abs(dy) > 7){
@@ -573,6 +611,7 @@ window.AppStyles = (function(){
         if(dragMoved){
           var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
           drumPos = dragStartPos - dy / sy;
+          drumTarget = drumPos;
           renderDrum(false);
         }
       };
@@ -582,8 +621,9 @@ window.AppStyles = (function(){
         dragging = false;
         if(dragMoved){
           var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
-          var throwSteps = Math.max(-3.8, Math.min(3.8, (-velY * 220) / sy));
-          animateDrumTo(Math.round(drumPos + throwSteps));
+          var sinceLast = performance.now() - lastT;
+          var releaseVel = sinceLast > 90 ? 0 : (-velY / sy) * 1.18;
+          startDrumCoast(releaseVel);
           setTimeout(function(){ drumSuppressClick = false; }, 120);
         }
       };
@@ -624,12 +664,16 @@ window.AppStyles = (function(){
         if(current !== 'p5' || !sheet.classList.contains('show')) return;
         e.preventDefault();
         if(isDrumLocked()) return;
-        wheelAccum += e.deltaY;
-        if(Math.abs(wheelAccum) >= 14){
-          var dir = wheelAccum > 0 ? 1 : -1;
-          wheelAccum = 0;
-          spinDrumBy(dir);
-        }
+        if(arena) arena.classList.add('p5-drum-live');
+        var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
+        var modeMult = (e.deltaMode === 1) ? 32 : ((e.deltaMode === 2) ? 320 : 1);
+        var rawDy = e.deltaY * modeMult;
+        var stepDelta = rawDy / sy;
+        drumPos += stepDelta * 0.12;
+        drumTarget = drumPos;
+        renderDrum(false);
+        var impulse = Math.max(-0.020, Math.min(0.020, stepDelta * 0.0052));
+        startDrumCoast(drumVel * 0.78 + impulse);
       }, { passive: false });
 
       window.addEventListener('keydown', function(e){
@@ -661,10 +705,7 @@ window.AppStyles = (function(){
     drumPos = (mode === 'imgtheme') ? 1 : 0;
     drumTarget = drumPos;
     drumSuppressClick = false;
-    if(arena){
-      arena.classList.remove('p5-drum-live');
-      void arena.offsetWidth;
-    }
+    if(arena) arena.classList.remove('p5-drum-live');
     if(current === 'p5') flash();
     layoutRays({ intro: true });
   }
@@ -704,15 +745,16 @@ window.AppStyles = (function(){
     }
     var grooveRadii = [44, 52, 62, 74, 86, 98, 110, 122, 134, 146, 158, 170, 182, 192];
     grooveRadii.forEach(function(r, i){
+      var cls = i % 4 === 0 ? 'p5-vinyl-g-hi' : (i % 4 === 2 ? 'p5-vinyl-g-acc' : 'p5-vinyl-g-lo');
       addEl('circle', {
         cx: '0', cy: '0', r: String(r),
         fill: 'none',
-        stroke: i % 4 === 0 ? 'rgba(255,253,247,0.14)' : (i % 4 === 2 ? 'rgba(232,17,45,0.22)' : 'rgba(255,255,255,0.06)'),
-        'stroke-width': i % 4 === 0 ? '1.2' : '0.8'
+        'class': cls,
+        'stroke-width': i % 4 === 0 ? '1.25' : '0.85'
       });
     });
-    addEl('circle', { cx:'0', cy:'0', r:'36', fill:'none', stroke:'#0B0B0F', 'stroke-width':'2.2' });
-    addEl('circle', { cx:'0', cy:'0', r:'29', fill:'none', stroke:'rgba(255,253,247,0.55)', 'stroke-width':'1.1', 'stroke-dasharray':'6 4' });
+    addEl('circle', { cx:'0', cy:'0', r:'36', fill:'none', 'class':'p5-vinyl-hub-ring', 'stroke-width':'2.2' });
+    addEl('circle', { cx:'0', cy:'0', r:'29', fill:'none', 'class':'p5-vinyl-hub-dash', 'stroke-width':'1.2', 'stroke-dasharray':'6 4' });
     for(var a = 0; a < 360; a += 15){
       var rad = a * Math.PI / 180;
       var rIn = (a % 30 === 0) ? 28 : 42;
@@ -721,10 +763,11 @@ window.AppStyles = (function(){
       var y1 = (Math.sin(rad) * rIn).toFixed(1);
       var x2 = (Math.cos(rad) * rOut).toFixed(1);
       var y2 = (Math.sin(rad) * rOut).toFixed(1);
+      var rCls = (a % 45 === 0) ? 'p5-vinyl-r-hi' : (a % 30 === 0 ? 'p5-vinyl-r-acc' : 'p5-vinyl-r-lo');
       addEl('line', {
         x1: x1, y1: y1, x2: x2, y2: y2,
-        stroke: (a % 45 === 0) ? 'rgba(255,253,247,0.24)' : (a % 30 === 0 ? 'rgba(232,17,45,0.34)' : 'rgba(255,255,255,0.10)'),
-        'stroke-width': (a % 45 === 0) ? '1.5' : '0.9',
+        'class': rCls,
+        'stroke-width': (a % 45 === 0) ? '1.5' : '0.95',
         'stroke-linecap': 'round'
       });
     }
