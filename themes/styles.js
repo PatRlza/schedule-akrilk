@@ -1,20 +1,16 @@
 // ============================================================
-// themes/styles.js — реестр стилей оформления
+// themes/styles.js — реестр стилей оформления и P5R-движок
 // ------------------------------------------------------------
-// Новый стиль добавляется за два шага:
-//   1. themes/<id>.css  + <link> в index.html
-//   2. одна строка в STYLES ниже — кнопки меню строятся сами
-//
 // Активация: <html data-style="p5">
 // Хранение:  prefs.style  (localStorage)
 // API:       window.AppStyles.init({current, onChange})
 //            .apply(id)  .syncChrome()  .onScreenChange(id)
+//            .refreshTypography()  .flash()
 // ============================================================
 
 window.AppStyles = (function(){
   'use strict';
 
-  // id — значение data-style; accent — цвет свотча в меню
   var STYLES = [
     { id:'default', label:'Классика',  accent:'#4B4ADB' },
     { id:'p5',      label:'Персона 5', accent:'#E8112D' }
@@ -23,11 +19,16 @@ window.AppStyles = (function(){
   var current = 'default';
   var onChangeCb = null;
   var toastTimer = null;
+  var wipeTimer = null;
+  var bootDone = false;
 
   function doc(){ return document.documentElement; }
   function find(id){
     for(var i=0;i<STYLES.length;i++){ if(STYLES[i].id===id) return STYLES[i]; }
     return null;
+  }
+  function reducedMotion(){
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   // ---------- цвет системных полос / meta theme-color ----------
@@ -72,31 +73,328 @@ window.AppStyles = (function(){
     }, 2200);
   }
 
-  // ---------- вспышка «All-Out Attack» ----------
-  function flash(){
-    if(current!=='p5') return;
-    var el = doc();
-    el.classList.remove('p5-attack');
-    void el.offsetWidth;              // рестарт анимации
-    el.classList.add('p5-attack');
-    setTimeout(function(){ el.classList.remove('p5-attack'); }, 700);
+  // ---------- кинематографичный переход P5R (диагональные лезвия + звезда) ----------
+  var wipeEl = null;
+  function buildWipe(){
+    if(wipeEl) return;
+    var w = document.createElement('div');
+    w.id = 'p5-wipe';
+    w.setAttribute('aria-hidden','true');
+    w.innerHTML =
+      '<div class="p5-w-curtain"></div>'+
+      '<div class="p5-w-blade p5-wb1"></div>'+
+      '<div class="p5-w-blade p5-wb2"></div>'+
+      '<div class="p5-w-blade p5-wb3"></div>'+
+      '<svg class="p5-w-star" viewBox="0 0 100 100"><polygon points="50,3 63,36 98,38 70,60 79,95 50,75 21,95 30,60 2,38 37,36"/></svg>';
+    document.body.appendChild(w);
+    wipeEl = w;
   }
 
-  // ---------- план глубины (параллакс-фон) ----------
-  // Отдельный элемент первым потомком #app, а не псевдоэлемент:
-  // у #app оба слота заняты (::before фон, ::after вспышка), а z-index:-1
-  // спрятался бы под непрозрачный background:var(--bg) у #app.
-  // position:fixed извлекает его из flex-потока — раскладка #app не меняется.
+  function flash(){
+    if(current!=='p5') return;
+    if(!wipeEl) buildWipe();
+    var el = doc();
+    el.classList.remove('p5-attack');
+    wipeEl.classList.remove('p5-wiping');
+    void wipeEl.offsetWidth;
+    el.classList.add('p5-attack');
+    wipeEl.classList.add('p5-wiping');
+    if(wipeTimer) clearTimeout(wipeTimer);
+    wipeTimer = setTimeout(function(){
+      el.classList.remove('p5-attack');
+      if(wipeEl) wipeEl.classList.remove('p5-wiping');
+    }, 560);
+  }
+
+  // ---------- план глубины и интерактивный параллакс ----------
   var depthEl = null;
+  var stageEl = null;
+  var parallaxBound = false;
+
   function buildDepth(){
-    if(depthEl) return;
-    var app = document.getElementById('app');
-    if(!app) return;
-    var el = document.createElement('div');
-    el.id = 'p5-depth';
-    el.setAttribute('aria-hidden','true');
-    app.insertBefore(el, app.firstChild);
-    depthEl = el;
+    if(!depthEl){
+      var app = document.getElementById('app');
+      if(app){
+        var el = document.createElement('div');
+        el.id = 'p5-depth';
+        el.setAttribute('aria-hidden','true');
+        app.insertBefore(el, app.firstChild);
+        depthEl = el;
+      }
+    }
+    if(!stageEl){
+      var st = document.createElement('div');
+      st.id = 'p5-stage';
+      st.setAttribute('aria-hidden','true');
+      st.innerHTML =
+        '<div class="p5-layer p5-layer-back"></div>'+
+        '<div class="p5-layer p5-layer-mid">'+
+          '<svg class="p5-star p5-s1" viewBox="0 0 100 100"><polygon points="50,3 63,36 98,38 70,60 79,95 50,75 21,95 30,60 2,38 37,36"/></svg>'+
+          '<svg class="p5-star p5-s2" viewBox="0 0 100 100"><polygon points="50,3 63,36 98,38 70,60 79,95 50,75 21,95 30,60 2,38 37,36"/></svg>'+
+          '<svg class="p5-star p5-s3" viewBox="0 0 100 100"><polygon points="50,3 63,36 98,38 70,60 79,95 50,75 21,95 30,60 2,38 37,36"/></svg>'+
+          '<div class="p5-shard p5-sh1"></div>'+
+          '<div class="p5-shard p5-sh2"></div>'+
+          '<div class="p5-shard p5-sh3"></div>'+
+        '</div>'+
+        '<div class="p5-layer p5-layer-front">'+
+          '<div class="p5-slash-bar p5-sb1"></div>'+
+          '<div class="p5-slash-bar p5-sb2"></div>'+
+        '</div>';
+      document.body.insertBefore(st, document.body.firstChild);
+      stageEl = st;
+    }
+    buildWipe();
+    bindParallax();
+  }
+
+  function bindParallax(){
+    if(parallaxBound) return;
+    parallaxBound = true;
+    var targetX = 0, targetY = 0, curX = 0, curY = 0, targetSy = 0, curSy = 0;
+    var rafId = null;
+
+    function tick(){
+      rafId = null;
+      if(current !== 'p5' || reducedMotion()) return;
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      curSy += (targetSy - curSy) * 0.18;
+      var root = doc().style;
+      root.setProperty('--p5-px', curX.toFixed(4));
+      root.setProperty('--p5-py', curY.toFixed(4));
+      root.setProperty('--p5-sy', curSy.toFixed(2) + 'px');
+      if(Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002 || Math.abs(targetSy - curSy) > 0.2){
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    function schedule(){
+      if(current !== 'p5' || reducedMotion()) return;
+      if(!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    var TILT_SEL = '.lesson.is-tappable:not(.expanded) .lesson-card, .topbar, .day-tabs, .progress-card, .gh-card, .group-item, .ann-card, .sunday-info-card';
+    var activeTiltCard = null;
+
+    function resetTiltCard(){
+      if(!activeTiltCard) return;
+      activeTiltCard.style.removeProperty('--p5-tilt-x');
+      activeTiltCard.style.removeProperty('--p5-tilt-y');
+      activeTiltCard.style.removeProperty('--p5-tilt-r');
+      activeTiltCard.classList.remove('p5-card-live');
+      activeTiltCard = null;
+    }
+
+    function applyCardTilt(clientX, clientY){
+      var el = document.elementFromPoint ? document.elementFromPoint(clientX, clientY) : null;
+      var card = el && el.closest ? el.closest(TILT_SEL) : null;
+      if(activeTiltCard && activeTiltCard !== card) resetTiltCard();
+      if(!card) return;
+      var r = card.getBoundingClientRect();
+      if(r.width > 0 && r.height > 0){
+        var rx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width - 0.5) * 2));
+        var ry = Math.max(-1, Math.min(1, ((clientY - r.top) / r.height - 0.5) * 2));
+        var isLesson = card.classList && card.classList.contains('lesson-card');
+        var mx = isLesson ? 4.5 : 2.5;
+        var my = isLesson ? 3.0 : 1.5;
+        var mr = isLesson ? 1.0 : 0.45;
+        card.style.setProperty('--p5-tilt-x', (rx * mx).toFixed(2) + 'px');
+        card.style.setProperty('--p5-tilt-y', (ry * my).toFixed(2) + 'px');
+        card.style.setProperty('--p5-tilt-r', (rx * mr).toFixed(2) + 'deg');
+        card.classList.add('p5-card-live');
+        activeTiltCard = card;
+      }
+    }
+
+    window.addEventListener('pointermove', function(e){
+      if(current !== 'p5' || reducedMotion()) return;
+      var w = window.innerWidth || 1, h = window.innerHeight || 1;
+      targetX = Math.max(-1, Math.min(1, (e.clientX / w - 0.5) * 2));
+      targetY = Math.max(-1, Math.min(1, (e.clientY / h - 0.5) * 2));
+      schedule();
+      applyCardTilt(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', function(e){
+      if(current !== 'p5' || reducedMotion()) return;
+      var t = e.touches && e.touches[0];
+      if(!t) return;
+      var w = window.innerWidth || 1, h = window.innerHeight || 1;
+      targetX = Math.max(-1, Math.min(1, (t.clientX / w - 0.5) * 2));
+      targetY = Math.max(-1, Math.min(1, (t.clientY / h - 0.5) * 2));
+      schedule();
+      applyCardTilt(t.clientX, t.clientY);
+    }, { passive: true });
+
+    window.addEventListener('pointerup', resetTiltCard, { passive: true });
+    window.addEventListener('pointercancel', resetTiltCard, { passive: true });
+    window.addEventListener('touchend', resetTiltCard, { passive: true });
+    window.addEventListener('touchcancel', resetTiltCard, { passive: true });
+
+    window.addEventListener('scroll', function(){
+      if(current !== 'p5' || reducedMotion()) return;
+      targetSy = window.scrollY || window.pageYOffset || 0;
+      schedule();
+    }, { passive: true });
+
+    window.addEventListener('deviceorientation', function(e){
+      if(current !== 'p5' || reducedMotion()) return;
+      if(e.gamma == null || e.beta == null) return;
+      targetX = Math.max(-1, Math.min(1, e.gamma / 28));
+      targetY = Math.max(-1, Math.min(1, (e.beta - 35) / 28));
+      schedule();
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', function(e){
+      if(current !== 'p5' || reducedMotion()) return;
+      applyCardTilt(e.clientX, e.clientY);
+      var hit = e.target && e.target.closest ? e.target.closest('.p5-cmd, .day-tab, .type-toggle-btn, .mode-btn, .vt-btn, .week-badge, .gh-card, .group-item, .lesson.is-tappable .lesson-card, .btn, .topbar, .progress-card') : null;
+      if(!hit) return;
+      spawnHitSpark(e.clientX, e.clientY);
+    }, { passive: true });
+  }
+
+  function spawnHitSpark(x, y){
+    if(!x && !y) return;
+    var burst = document.createElement('div');
+    burst.className = 'p5-spark-burst';
+    burst.style.left = x + 'px';
+    burst.style.top = y + 'px';
+
+    var core = document.createElement('span');
+    core.className = 'p5-spark-core';
+    core.style.setProperty('--cr', (Math.random() * 60 - 30).toFixed(1) + 'deg');
+    burst.appendChild(core);
+
+    var count = 7 + Math.floor(Math.random() * 3);
+    var baseAngle = Math.random() * Math.PI * 2;
+    var shapes = ['p5-sp-star', 'p5-sp-shard', 'p5-sp-tri'];
+    var colors = ['p5-sc-red', 'p5-sc-gold', 'p5-sc-white'];
+
+    for(var i = 0; i < count; i++){
+      var sp = document.createElement('span');
+      var sh = shapes[Math.floor(Math.random() * shapes.length)];
+      var cl = colors[Math.floor(Math.random() * colors.length)];
+      sp.className = 'p5-spark ' + sh + ' ' + cl;
+
+      var ang = baseAngle + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.95;
+      var dist = 18 + Math.random() * 38;
+      var sx = Math.cos(ang) * dist;
+      var sy = Math.sin(ang) * dist;
+      var sc = 0.72 + Math.random() * 0.85;
+      var rot = (Math.random() * 340 - 170);
+      var dur = 240 + Math.floor(Math.random() * 170);
+
+      sp.style.setProperty('--sx', sx.toFixed(1) + 'px');
+      sp.style.setProperty('--sy', sy.toFixed(1) + 'px');
+      sp.style.setProperty('--sr', rot.toFixed(0) + 'deg');
+      sp.style.setProperty('--ss', sc.toFixed(2));
+      sp.style.animationDuration = dur + 'ms';
+      burst.appendChild(sp);
+    }
+    document.body.appendChild(burst);
+    setTimeout(function(){ if(burst.parentNode) burst.parentNode.removeChild(burst); }, 460);
+  }
+
+  // ---------- фирменная типографика P5R (буквы вразнобой + рандомные плашки) ----------
+  var ROTS = [-7, 5, -4, 8, -6, 4, -8, 6, -3, 7];
+  var YOFF = [-1.5, 1.5, -1, 2, -2, 1, 0, -1.5];
+  var SCALES = [1.06, 0.95, 1.1, 0.97, 1.04, 0.96, 1.08];
+
+  function textHash(str){
+    var h = 2166136261;
+    for(var i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  function decorateRansom(el, opts){
+    if(!el) return;
+    opts = opts || {};
+    var raw = el.querySelector('.p5-ch') ? (el.getAttribute('data-p5-raw') || el.textContent) : el.textContent;
+    raw = (raw || '').replace(/\s+/g, ' ').trim();
+    if(!raw) return;
+    if(el.querySelector('.p5-ch') && el.getAttribute('data-p5-raw') === raw) return;
+
+    el.setAttribute('data-p5-raw', raw);
+    el.setAttribute('aria-label', raw);
+    el.classList.add('p5-ransom');
+    el.textContent = '';
+
+    var seed = textHash(raw);
+    var words = raw.split(' ');
+    var charPos = 0;
+    var lastBoxAt = -9;
+
+    words.forEach(function(word, wi){
+      if(wi > 0) el.appendChild(document.createTextNode(' '));
+      var wSpan = document.createElement('span');
+      wSpan.className = 'p5-word';
+      wSpan.setAttribute('aria-hidden','true');
+
+      for(var ci = 0; ci < word.length; ci++){
+        var ch = word.charAt(ci);
+        var h = (seed + charPos * 37 + ci * 13) >>> 0;
+        var span = document.createElement('span');
+        span.className = 'p5-ch';
+        span.textContent = ch;
+
+        var isAlphaNum = /[A-Za-zА-Яа-яЁё0-9]/.test(ch);
+        var rot = ROTS[h % ROTS.length] || 0;
+        var yy = YOFF[(h >>> 3) % YOFF.length] || 0;
+        var sc = SCALES[(h >>> 6) % SCALES.length] || 1;
+
+        var wantBox = false;
+        if(isAlphaNum && (charPos - lastBoxAt >= 3)){
+          if(word.length >= 4 && ci === 0 && (h % 3 === 0)) wantBox = true;
+          else if((h % 5) === 1 || (charPos === 2 && words.length === 1 && word.length >= 5)) wantBox = true;
+        }
+        if(wantBox){
+          lastBoxAt = charPos;
+          var palette = opts.palette || ['ink','red','paper'];
+          var bx = palette[(h >>> 4) % palette.length] || 'ink';
+          span.classList.add('p5-ch-box', 'p5-bx-' + bx);
+          sc = Math.max(1.02, sc);
+        }
+
+        span.style.setProperty('--ch-r', rot + 'deg');
+        span.style.setProperty('--ch-y', yy + 'px');
+        span.style.setProperty('--ch-s', Number(sc).toFixed(2));
+        wSpan.appendChild(span);
+        charPos++;
+      }
+      el.appendChild(wSpan);
+      charPos++;
+    });
+  }
+
+  function restoreRansom(el){
+    if(!el) return;
+    var raw = el.getAttribute('data-p5-raw');
+    if(raw != null && el.querySelector('.p5-ch')){
+      el.textContent = raw;
+    }
+    el.classList.remove('p5-ransom');
+    el.removeAttribute('data-p5-raw');
+  }
+
+  function refreshTypography(){
+    var targets = [
+      { sel: '.onboard h1', palette: ['ink','red','paper'] },
+      { sel: '.picker-top h2', palette: ['ink','red','paper'] },
+      { sel: '#current-group', palette: ['ink','red'] },
+      { sel: '.p5-cmd-title', palette: ['red','paper'] },
+      { sel: '.sunday-info-main', palette: ['ink','paper'] },
+      { sel: '.p5-cmd-main', palette: ['red','ink','paper'] }
+    ];
+    targets.forEach(function(t){
+      var nodes = document.querySelectorAll(t.sel);
+      Array.prototype.forEach.call(nodes, function(el){
+        if(current === 'p5') decorateRansom(el, { palette: t.palette });
+        else restoreRansom(el);
+      });
+    });
   }
 
   // ---------- меню стилей ----------
@@ -165,6 +463,514 @@ window.AppStyles = (function(){
     });
   }
 
+  // ---------- лучевой барабан настроек P5R (5 основных + полупрозрачные след. плитки сверху/снизу + подменю) ----------
+  var DRUM_KEYS_WEB = ['appearance', 'file', 'share', 'center', 'about', 'contact', 'mygroup', 'group'];
+  var DRUM_KEYS_ANDROID = ['appearance', 'file', 'share', 'notify', 'data', 'center', 'about', 'contact', 'mygroup', 'group'];
+  var DRUM_SUBMENUS = {
+    appearance: ['app-system', 'app-light', 'app-dark', 'app-classic', 'app-p5', 'app-demo', 'app-back'],
+    share: ['share-qr', 'share-copy', 'share-native', 'share-save-this', 'share-save-next', 'share-img-this', 'share-img-next', 'share-back'],
+    mygroup: ['mg-info', 'mg-set', 'mg-pick', 'mg-clear', 'mg-back']
+  };
+  var drumMode = 'main';
+  var raysBound = false;
+  var drumPos = 0;
+  var drumTarget = 0;
+  var drumRaf = 0;
+  var drumRayPool = {};
+  var drumGeo = null;
+  var drumSuppressClick = false;
+
+  function activeDrumKeys(){
+    if(drumMode !== 'main' && DRUM_SUBMENUS[drumMode]) return DRUM_SUBMENUS[drumMode];
+    return doc().classList.contains('is-android-app') ? DRUM_KEYS_ANDROID : DRUM_KEYS_WEB;
+  }
+
+  function wrapDelta(raw, n){
+    return ((raw % n) + n + n / 2) % n - n / 2;
+  }
+
+  function setActiveRay(key){
+    var svg = document.getElementById('p5-ray-beams');
+    if(!svg) return;
+    var polys = svg.querySelectorAll('.p5-ray-poly');
+    Array.prototype.forEach.call(polys, function(p){
+      p.classList.toggle('is-active', !!key && p.getAttribute('data-ray') === key);
+    });
+  }
+
+  function cancelDrumAnim(){
+    if(drumRaf){
+      cancelAnimationFrame(drumRaf);
+      drumRaf = 0;
+    }
+  }
+
+  function animateDrumTo(target){
+    drumTarget = target;
+    if(drumRaf) return;
+    var step = function(){
+      var diff = drumTarget - drumPos;
+      if(Math.abs(diff) < 0.01){
+        drumPos = drumTarget;
+        drumRaf = 0;
+        renderDrum(false);
+        return;
+      }
+      drumPos += diff * 0.42;
+      renderDrum(false);
+      drumRaf = requestAnimationFrame(step);
+    };
+    drumRaf = requestAnimationFrame(step);
+  }
+
+  function spinDrumBy(delta){
+    var sheet = document.getElementById('settings-sheet');
+    var arena = document.getElementById('p5-radial-arena');
+    if(current !== 'p5' || !sheet || !sheet.classList.contains('show')) return;
+    if(arena) arena.classList.add('p5-drum-live');
+    var base = drumRaf ? drumTarget : Math.round(drumPos);
+    animateDrumTo(base + delta);
+  }
+
+  function bindRayEvents(){
+    if(raysBound) return;
+    raysBound = true;
+    var arena = document.getElementById('p5-radial-arena');
+    var sheet = document.getElementById('settings-sheet');
+    var upBtn = document.getElementById('p5-drum-up');
+    var downBtn = document.getElementById('p5-drum-down');
+
+    if(upBtn){
+      upBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        spinDrumBy(-1);
+      });
+    }
+    if(downBtn){
+      downBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        spinDrumBy(1);
+      });
+    }
+
+    if(arena){
+      arena.addEventListener('pointerover', function(e){
+        var btn = e.target && e.target.closest ? e.target.closest('.p5-cmd[data-ray]') : null;
+        if(btn) setActiveRay(btn.getAttribute('data-ray'));
+      });
+      arena.addEventListener('pointerout', function(e){
+        var btn = e.target && e.target.closest ? e.target.closest('.p5-cmd[data-ray]') : null;
+        if(btn) setActiveRay(null);
+      });
+      arena.addEventListener('focusin', function(e){
+        var btn = e.target && e.target.closest ? e.target.closest('.p5-cmd[data-ray]') : null;
+        if(btn) setActiveRay(btn.getAttribute('data-ray'));
+      });
+      arena.addEventListener('focusout', function(){
+        setActiveRay(null);
+      });
+    }
+
+    if(sheet){
+      var dragging = false;
+      var dragStartY = 0;
+      var dragStartPos = 0;
+      var dragMoved = false;
+      var lastY = 0;
+      var lastT = 0;
+      var velY = 0;
+      var wheelAccum = 0;
+
+      sheet.addEventListener('click', function(e){
+        if(drumSuppressClick){
+          drumSuppressClick = false;
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }, true);
+
+      var onStart = function(clientY, target){
+        if(current !== 'p5' || !sheet.classList.contains('show')) return;
+        if(target && target.closest && target.closest('#p5-cmd-close, .p5-drum-nav')) return;
+        cancelDrumAnim();
+        dragging = true;
+        dragMoved = false;
+        dragStartY = clientY;
+        lastY = clientY;
+        lastT = performance.now();
+        velY = 0;
+        dragStartPos = drumPos;
+      };
+
+      var onMove = function(clientY){
+        if(!dragging) return;
+        var dy = clientY - dragStartY;
+        var now = performance.now();
+        var dt = Math.max(8, now - lastT);
+        velY = (clientY - lastY) / dt;
+        lastY = clientY;
+        lastT = now;
+        if(!dragMoved && Math.abs(dy) > 7){
+          dragMoved = true;
+          drumSuppressClick = true;
+          if(arena) arena.classList.add('p5-drum-live');
+        }
+        if(dragMoved){
+          var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
+          drumPos = dragStartPos - dy / sy;
+          renderDrum(false);
+        }
+      };
+
+      var onEnd = function(){
+        if(!dragging) return;
+        dragging = false;
+        if(dragMoved){
+          var sy = (drumGeo && drumGeo.stepY) ? drumGeo.stepY : 62;
+          var throwSteps = Math.max(-3.8, Math.min(3.8, (-velY * 220) / sy));
+          animateDrumTo(Math.round(drumPos + throwSteps));
+          setTimeout(function(){ drumSuppressClick = false; }, 120);
+        }
+      };
+
+      sheet.addEventListener('pointerdown', function(e){
+        if(e.pointerType === 'touch') return;
+        if(e.button !== 0) return;
+        onStart(e.clientY, e.target);
+      });
+      window.addEventListener('pointermove', function(e){
+        if(!dragging || e.pointerType === 'touch') return;
+        onMove(e.clientY);
+      });
+      window.addEventListener('pointerup', function(e){
+        if(!dragging || e.pointerType === 'touch') return;
+        onEnd();
+      });
+      window.addEventListener('pointercancel', function(e){
+        if(!dragging || e.pointerType === 'touch') return;
+        onEnd();
+      });
+
+      sheet.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0];
+        if(!t) return;
+        onStart(t.clientY, e.target);
+      }, { passive: true });
+      window.addEventListener('touchmove', function(e){
+        if(!dragging) return;
+        var t = e.touches && e.touches[0];
+        if(!t) return;
+        onMove(t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd, { passive: true });
+      window.addEventListener('touchcancel', onEnd, { passive: true });
+
+      sheet.addEventListener('wheel', function(e){
+        if(current !== 'p5' || !sheet.classList.contains('show')) return;
+        e.preventDefault();
+        wheelAccum += e.deltaY;
+        if(Math.abs(wheelAccum) >= 14){
+          var dir = wheelAccum > 0 ? 1 : -1;
+          wheelAccum = 0;
+          spinDrumBy(dir);
+        }
+      }, { passive: false });
+
+      window.addEventListener('keydown', function(e){
+        if(current !== 'p5' || !sheet.classList.contains('show')) return;
+        if(e.key === 'ArrowUp'){ e.preventDefault(); spinDrumBy(-1); }
+        else if(e.key === 'ArrowDown'){ e.preventDefault(); spinDrumBy(1); }
+        else if(e.key === 'Escape'){
+          if(drumMode !== 'main'){
+            e.preventDefault();
+            drumBack();
+          }
+        }
+      });
+    }
+
+    window.addEventListener('resize', function(){
+      var sh = document.getElementById('settings-sheet');
+      if(current === 'p5' && sh && sh.classList.contains('show')){
+        layoutRays();
+      }
+    });
+  }
+
+  function openDrumSub(mode){
+    if(!DRUM_SUBMENUS[mode] && mode !== 'main') return;
+    var arena = document.getElementById('p5-radial-arena');
+    cancelDrumAnim();
+    drumMode = mode;
+    drumPos = 0;
+    drumTarget = 0;
+    drumSuppressClick = false;
+    if(arena){
+      arena.classList.remove('p5-drum-live');
+      void arena.offsetWidth;
+    }
+    if(current === 'p5') flash();
+    layoutRays({ intro: true });
+  }
+
+  function drumBack(){
+    if(drumMode !== 'main'){
+      openDrumSub('main');
+      return true;
+    }
+    return false;
+  }
+
+  function resetDrum(){
+    drumMode = 'main';
+    drumPos = 0;
+    drumTarget = 0;
+    cancelDrumAnim();
+    var arena = document.getElementById('p5-radial-arena');
+    if(arena) arena.setAttribute('data-drum-mode', 'main');
+  }
+
+  function renderDrum(isIntro){
+    if(current !== 'p5' || !drumGeo) return;
+    var arena = document.getElementById('p5-radial-arena');
+    var beamsSvg = document.getElementById('p5-ray-beams');
+    if(!arena || !beamsSvg) return;
+
+    var keys = drumGeo.keys;
+    var n = keys.length;
+    var ox = drumGeo.ox, oy = drumGeo.oy;
+    var R = drumGeo.R, ry = drumGeo.ry;
+    var wBase = drumGeo.wBase, hBase = drumGeo.hBase;
+    var qrW = drumGeo.qrW, qrH = drumGeo.qrH;
+    var minX = drumGeo.minX, maxX = drumGeo.maxX, minY = drumGeo.minY, maxY = drumGeo.maxY;
+    var maxD = Math.min(3.42, n >= 7 ? 3.42 : Math.max(2.35, (n - 1) / 2 + 0.15));
+    var stepAngleDeg = 13.8;
+
+    var qrIdx = keys.indexOf('share-qr');
+    var dQr = qrIdx >= 0 ? wrapDelta(qrIdx - drumPos, n) : 99;
+    var whip = drumRaf ? Math.max(-5.5, Math.min(5.5, (drumTarget - drumPos) * 5.2)) : 0;
+
+    function clampX(v){ return Math.max(minX, Math.min(maxX, v)); }
+    function clampY(v){ return Math.max(minY, Math.min(maxY, v)); }
+
+    var allBtns = arena.querySelectorAll('.p5-cmd[data-ray]');
+    Array.prototype.forEach.call(allBtns, function(b){
+      var k = b.getAttribute('data-ray');
+      if(keys.indexOf(k) < 0){
+        b.classList.add('p5-cmd-hidden');
+        b.classList.remove('is-center');
+        if(drumRayPool[k]) drumRayPool[k].style.display = 'none';
+      }
+    });
+
+    var introDelays = [150, 110, 70, 35, 75, 115, 155];
+
+    keys.forEach(function(key, idx){
+      var btn = arena.querySelector('.p5-cmd[data-ray="' + key + '"]');
+      var poly = drumRayPool[key];
+      if(!btn) return;
+
+      btn.classList.toggle('p5-tone-paper', idx % 2 === 1);
+
+      var d = wrapDelta(idx - drumPos, n);
+      var ad = Math.abs(d);
+
+      if(ad > maxD){
+        btn.classList.add('p5-cmd-hidden');
+        btn.classList.remove('is-center');
+        if(poly) poly.style.display = 'none';
+        return;
+      }
+
+      btn.classList.remove('p5-cmd-hidden');
+      btn.classList.toggle('is-center', ad < 0.35);
+
+      var isQr = (idx === qrIdx);
+      var scale = ad <= 2.0 ? Math.max(0.84, 1.06 - ad * 0.085) : Math.max(0.70, 0.89 - (ad - 2.0) * 0.14);
+      var w = isQr
+        ? Math.round(qrW * Math.max(0.86, 1.03 - ad * 0.06))
+        : Math.round(wBase * scale);
+      var h = isQr
+        ? Math.round(qrH * Math.max(0.78, 1.03 - ad * 0.065))
+        : Math.round(hBase * Math.max(0.80, 1.05 - ad * 0.065));
+
+      var extraDeg = 0;
+      if(!isQr && qrIdx >= 0 && Math.abs(dQr) < 3.4){
+        extraDeg = (d > dQr ? 1 : -1) * 15 * Math.max(0, 1 - Math.abs(dQr) / 3.4);
+      }
+
+      var thetaDeg = d * stepAngleDeg + extraDeg;
+      var thetaRad = thetaDeg * Math.PI / 180;
+      var rX = R * (1 + 0.045 * ad * ad);
+      var rY = ry * (1 + 0.03 * ad);
+      var absX = ox - rX * Math.cos(thetaRad);
+      var absY = oy + rY * Math.sin(thetaRad);
+      var rayDeg = Math.atan2(oy - absY, ox - absX) * 180 / Math.PI;
+      var tilt = (isQr ? (rayDeg - 4.5) : rayDeg) - whip * (0.45 + 0.25 * Math.min(2, ad));
+
+      var opa, bri;
+      if(ad <= 2.0){
+        opa = Math.max(0.70, 1 - ad * 0.14);
+        bri = Math.max(0.52, 1 - ad * 0.22);
+      } else if(ad <= 3.0){
+        var tPeek = ad - 2.0;
+        opa = 0.72 - tPeek * 0.42;
+        bri = 0.56 - tPeek * 0.22;
+      } else {
+        opa = Math.max(0, 0.30 * ((maxD - ad) / Math.max(0.1, maxD - 3.0)));
+        bri = 0.34;
+      }
+      var z = Math.round(12 - ad * 2.4);
+
+      btn.setAttribute('data-side', 'left');
+      btn.classList.toggle('is-peek', ad > 2.25);
+      btn.style.setProperty('--ray-x', absX.toFixed(1) + 'px');
+      btn.style.setProperty('--ray-y', absY.toFixed(1) + 'px');
+      btn.style.setProperty('--ray-w', w + 'px');
+      btn.style.setProperty('--ray-h', h + 'px');
+      btn.style.setProperty('--cmd-tilt', tilt.toFixed(2) + 'deg');
+      btn.style.setProperty('--cmd-scale', '1');
+      btn.style.setProperty('--cmd-opa', opa.toFixed(3));
+      btn.style.setProperty('--cmd-bri', bri.toFixed(3));
+      btn.style.setProperty('--cmd-z', String(z));
+      btn.style.setProperty('--shoot-x', (ox - absX).toFixed(1) + 'px');
+      btn.style.setProperty('--shoot-y', (oy - absY).toFixed(1) + 'px');
+
+      if(isIntro){
+        var slotIdx = Math.max(0, Math.min(6, Math.round(d) + 3));
+        var delayMs = introDelays[slotIdx] || 90;
+        var hitRot = ((slotIdx % 2 === 0 ? 1 : -1) * (3.5 + (slotIdx % 2) * 1.5)).toFixed(1) + 'deg';
+        btn.style.setProperty('--p5-delay', delayMs + 'ms');
+        btn.style.setProperty('--hit-r', hitRot);
+      }
+
+      if(poly){
+        var dx = absX - ox;
+        var dy = absY - oy;
+        var dist = Math.hypot(dx, dy) || 1;
+        var ux = dx / dist;
+        var uy = dy / dist;
+        var nx = -uy;
+        var ny = ux;
+        var tipDist = dist + w * 0.5;
+        var lx = ox + ux * tipDist;
+        var ly = oy + uy * tipDist;
+        var halfTip = 1.6;
+        var halfEnd = h * 0.48 + 3;
+        var spear = 14;
+
+        var p1x = ox + nx * halfTip;
+        var p1y = oy + ny * halfTip;
+        var p2x = clampX(lx + nx * halfEnd);
+        var p2y = clampY(ly + ny * halfEnd);
+        var tipX = clampX(lx + ux * spear);
+        var tipY = clampY(ly + uy * spear);
+        var p3x = clampX(lx - nx * halfEnd);
+        var p3y = clampY(ly - ny * halfEnd);
+        var p4x = ox - nx * halfTip;
+        var p4y = oy - ny * halfTip;
+
+        poly.style.display = 'block';
+        poly.style.opacity = opa.toFixed(3);
+        poly.style.setProperty('--ray-opa', opa.toFixed(3));
+        poly.classList.toggle('is-center', ad < 0.35);
+        if(isIntro){
+          var sIdx = Math.max(0, Math.min(6, Math.round(d) + 3));
+          poly.style.setProperty('--p5-delay', (introDelays[sIdx] || 90) + 'ms');
+        }
+        poly.setAttribute('points',
+          p1x.toFixed(1) + ',' + p1y.toFixed(1) + ' ' +
+          p2x.toFixed(1) + ',' + p2y.toFixed(1) + ' ' +
+          tipX.toFixed(1) + ',' + tipY.toFixed(1) + ' ' +
+          p3x.toFixed(1) + ',' + p3y.toFixed(1) + ' ' +
+          p4x.toFixed(1) + ',' + p4y.toFixed(1)
+        );
+      }
+    });
+  }
+
+  function layoutRays(opts){
+    if(current !== 'p5') return;
+    opts = opts || {};
+    var sheet = document.getElementById('settings-sheet');
+    var arena = document.getElementById('p5-radial-arena');
+    var beamsSvg = document.getElementById('p5-ray-beams');
+    if(!sheet || !arena || !beamsSvg) return;
+
+    var wasOpen = sheet.classList.contains('show');
+    if(!wasOpen){
+      cancelDrumAnim();
+      drumMode = 'main';
+      drumPos = 0;
+      drumTarget = 0;
+      drumSuppressClick = false;
+      arena.classList.remove('p5-drum-live');
+    }
+    arena.setAttribute('data-drum-mode', drumMode);
+
+    var app = document.getElementById('app');
+    var trigger = document.getElementById('settings-btn');
+    var vw = window.innerWidth || document.documentElement.clientWidth || 375;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 667;
+    var appRect = app ? app.getBoundingClientRect() : { left: 0, right: vw, width: vw, top: 0, bottom: vh };
+    var appW = appRect.width || Math.min(vw, 520);
+    var tr = trigger ? trigger.getBoundingClientRect() : null;
+
+    var sx = (tr && tr.width > 0 && tr.height > 0) ? (tr.left + tr.width / 2) : (appRect.right - 34);
+    var sy = (tr && tr.width > 0 && tr.height > 0) ? (tr.top + tr.height / 2) : 44;
+
+    var rightOff = Math.round(Math.max(28, Math.min(34, appW * 0.075)));
+    var ox = appRect.right - rightOff;
+    var oy = Math.max(195, Math.min(vh - 195, Math.round(vh * 0.50)));
+
+    sheet.style.setProperty('--p5-ox', ox.toFixed(1) + 'px');
+    sheet.style.setProperty('--p5-oy', oy.toFixed(1) + 'px');
+    sheet.style.setProperty('--hub-dx', (sx - ox).toFixed(1) + 'px');
+    sheet.style.setProperty('--hub-dy', (sy - oy).toFixed(1) + 'px');
+
+    var baseAbsX = appRect.left + Math.round(appW * 0.43);
+    var R = Math.max(150, ox - baseAbsX);
+    var ry = Math.min(R * 1.48, vh * 0.46);
+    var wBase = Math.round(Math.max(226, Math.min(340, appW * 0.67)));
+    var hBase = Math.round(Math.max(48, Math.min(58, vh * 0.075)));
+    var stepY = Math.round(hBase + Math.max(19, Math.round(wBase * 0.075)));
+    var qrW = Math.round(Math.min(wBase * 1.06, 316));
+    var qrH = Math.round(Math.max(168, Math.min(206, vh * 0.255)));
+
+    var keys = activeDrumKeys();
+
+    beamsSvg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    beamsSvg.setAttribute('width', String(vw));
+    beamsSvg.setAttribute('height', String(vh));
+    while(beamsSvg.firstChild) beamsSvg.removeChild(beamsSvg.firstChild);
+    drumRayPool = {};
+
+    var ns = 'http://www.w3.org/2000/svg';
+    keys.forEach(function(key, idx){
+      var rayPoly = document.createElementNS(ns, 'polygon');
+      rayPoly.setAttribute('class', 'p5-ray-poly ' + (idx % 2 === 0 ? 'p5-ray-crimson' : 'p5-ray-dark'));
+      rayPoly.setAttribute('data-ray', key);
+      beamsSvg.appendChild(rayPoly);
+      drumRayPool[key] = rayPoly;
+    });
+
+    drumGeo = {
+      keys: keys,
+      ox: ox, oy: oy,
+      R: R, ry: ry,
+      baseAbsX: baseAbsX,
+      wBase: wBase, hBase: hBase,
+      qrW: qrW, qrH: qrH,
+      stepY: stepY,
+      minX: Math.max(4, appRect.left + 4),
+      maxX: Math.min(vw - 4, appRect.right - 4),
+      minY: 6,
+      maxY: vh - 6
+    };
+
+    renderDrum(!wasOpen || !!opts.intro);
+  }
+
   // ---------- применение ----------
   function apply(id, opts){
     opts = opts || {};
@@ -176,10 +982,15 @@ window.AppStyles = (function(){
     el.classList.remove('p5-attack');
     syncChrome();
     renderSeg();
+    refreshTypography();
+    if(id==='p5'){
+      var sheet = document.getElementById('settings-sheet');
+      if(sheet && sheet.classList.contains('show')) requestAnimationFrame(layoutRays);
+    }
     if(opts.fx===false) return;
     if(id==='p5'){
       flash();
-      toast('Метаморфоза', 'Персона 5 · Metaverse');
+      toast('Take Your Time', 'Персона 5 Роял · Metaverse');
     }else{
       toast('Классика', 'Стандартное оформление');
     }
@@ -187,8 +998,15 @@ window.AppStyles = (function(){
 
   // ---------- смена экрана ----------
   function onScreenChange(id){
+    refreshTypography();
     if(current!=='p5') return;
-    if(id==='screen-main' || id==='screen-pick') flash();
+    if(!bootDone){
+      bootDone = true;
+      return;
+    }
+    if(id==='screen-main' || id==='screen-pick' || id==='screen-pick-teacher' || id==='screen-upload'){
+      flash();
+    }
   }
 
   // ---------- init ----------
@@ -199,13 +1017,13 @@ window.AppStyles = (function(){
     bindSeg();
     bindEasterEgg();
     bindWheel();
+    bindRayEvents();
     buildDepth();
     apply(cfg.current || 'default', {fx:false});
+    setTimeout(function(){ bootDone = true; }, 120);
   }
 
   // ---------- колесо атаки ----------
-  // Шесть дублёров шапки. act: 'view' - переключить день/неделя через
-  // .vt-btn (контейнер, а не кнопка), 'top' - подъём к тамам дня.
   var AW_LIST = [
     {sel:'#settings-btn',     label:'Настройки',     ic:0, act:'click'},
     {sel:'#group-switch-btn', label:'Группа',        ic:0, act:'click'},
@@ -221,8 +1039,6 @@ window.AppStyles = (function(){
     if(!wheelEl) return;
     wheelEl.classList.remove('open');
     wheelEl.setAttribute('aria-hidden','true');
-    // long-press мог отпустить пальцем мимо цели: click не пришёл,
-    // флаг завис бы и capture-гаситель глушил следующий клик по спице
     lpFired = false;
   }
   function awOpen(){
@@ -251,7 +1067,6 @@ window.AppStyles = (function(){
     var item = null;
     for(var i=0;i<AW_LIST.length;i++) if(AW_LIST[i].sel===key) item = AW_LIST[i];
     awClose();
-    // даём колесу уйти, иначе клик приедет под шторку, которая поднимется
     setTimeout(function(){ awAim(item); }, 190);
   }
 
@@ -267,7 +1082,6 @@ window.AppStyles = (function(){
     bd.className = 'aw-backdrop';
     w.appendChild(bd);
 
-    // разные радиусы - «ломаная» развеска, не ровный круг
     var RADII = [104,88,112,94,108,86];
     AW_LIST.forEach(function(item, i){
       var target = document.querySelector(item.sel);
@@ -282,7 +1096,6 @@ window.AppStyles = (function(){
 
       var face = document.createElement('span');
       face.className = 'aw-face';
-      // иконка - копия из живой кнопки: для #view-toggle это второй svg (неделя)
       if(target){
         var svg = target.querySelectorAll('svg');
         var pick = svg[(item.ic||0)] || svg[0];
@@ -323,7 +1136,6 @@ window.AppStyles = (function(){
     if(!wheelEl || wheelEl.getAttribute('data-bound')) return;
     wheelEl.setAttribute('data-bound','1');
 
-    // клик внутри колеса: спица / хаб / промах по подложке
     wheelEl.addEventListener('click', function(e){
       var sp = e.target.closest ? e.target.closest('.aw-spoke') : null;
       if(sp){ awFire(sp.getAttribute('data-key')); return; }
@@ -340,8 +1152,6 @@ window.AppStyles = (function(){
       return null;
     }
 
-    // long-press 420 мс. Делегирование на document: #day-tabs наполняется JS,
-    // а слушателей на самих целях быть не должно - init может вызваться снова.
     document.addEventListener('pointerdown', function(e){
       if(!awFrom(e.target)) return;
       lpX = e.clientX; lpY = e.clientY;
@@ -351,7 +1161,6 @@ window.AppStyles = (function(){
       }, 420);
     }, {passive:true});
 
-    // палец уехал - это скролл, а не удержание
     function awCancel(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
     document.addEventListener('pointermove', function(e){
       if(!lpTimer) return;
@@ -361,8 +1170,6 @@ window.AppStyles = (function(){
     document.addEventListener('pointercancel', awCancel, {passive:true});
     document.addEventListener('scroll', awCancel, {passive:true});
 
-    // дожидаемый клик по реальной цели должен уметь после long-press:
-    // capture-фаза на document перехватывает его до target
     document.addEventListener('click', function(e){
       if(!lpFired) return;
       lpFired = false;
@@ -380,6 +1187,11 @@ window.AppStyles = (function(){
     apply: apply,
     syncChrome: syncChrome,
     onScreenChange: onScreenChange,
+    refreshTypography: refreshTypography,
+    layoutRays: layoutRays,
+    openDrumSub: openDrumSub,
+    drumBack: drumBack,
+    resetDrum: resetDrum,
     flash: flash,
     styles: STYLES,
     get currentStyle(){ return current; }
