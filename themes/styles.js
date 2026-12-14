@@ -94,10 +94,12 @@ window.AppStyles = (function(){
     if(current!=='p5') return;
     if(!wipeEl) buildWipe();
     var el = doc();
+    var sheet = document.getElementById('settings-sheet');
+    var sheetOpen = !!(sheet && sheet.classList.contains('show'));
     el.classList.remove('p5-attack');
     wipeEl.classList.remove('p5-wiping');
     void wipeEl.offsetWidth;
-    el.classList.add('p5-attack');
+    if(!sheetOpen) el.classList.add('p5-attack');
     wipeEl.classList.add('p5-wiping');
     if(wipeTimer) clearTimeout(wipeTimer);
     wipeTimer = setTimeout(function(){
@@ -150,7 +152,7 @@ window.AppStyles = (function(){
   function bindParallax(){
     if(parallaxBound) return;
     parallaxBound = true;
-    var targetX = 0, targetY = 0, curX = 0, curY = 0, targetSy = 0, curSy = 0;
+    var targetX = 0, targetY = 0, curX = 0, curY = 0;
     var rafId = null;
 
     function tick(){
@@ -158,12 +160,17 @@ window.AppStyles = (function(){
       if(current !== 'p5' || reducedMotion()) return;
       curX += (targetX - curX) * 0.14;
       curY += (targetY - curY) * 0.14;
-      curSy += (targetSy - curSy) * 0.18;
-      var root = doc().style;
-      root.setProperty('--p5-px', curX.toFixed(4));
-      root.setProperty('--p5-py', curY.toFixed(4));
-      root.setProperty('--p5-sy', curSy.toFixed(2) + 'px');
-      if(Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002 || Math.abs(targetSy - curSy) > 0.2){
+      var pxStr = curX.toFixed(4);
+      var pyStr = curY.toFixed(4);
+      if(stageEl){
+        stageEl.style.setProperty('--p5-px', pxStr);
+        stageEl.style.setProperty('--p5-py', pyStr);
+      }
+      if(depthEl){
+        depthEl.style.setProperty('--p5-px', pxStr);
+        depthEl.style.setProperty('--p5-py', pyStr);
+      }
+      if(Math.abs(targetX - curX) > 0.004 || Math.abs(targetY - curY) > 0.004){
         rafId = requestAnimationFrame(tick);
       }
     }
@@ -172,81 +179,17 @@ window.AppStyles = (function(){
       if(!rafId) rafId = requestAnimationFrame(tick);
     }
 
-    var TILT_SEL = '.lesson.is-tappable:not(.expanded) .lesson-card, .topbar, .day-tabs, .progress-card, .gh-card, .group-item, .ann-card, .sunday-info-card';
-    var activeTiltCard = null;
-
-    function resetTiltCard(){
-      if(!activeTiltCard) return;
-      activeTiltCard.style.removeProperty('--p5-tilt-x');
-      activeTiltCard.style.removeProperty('--p5-tilt-y');
-      activeTiltCard.style.removeProperty('--p5-tilt-r');
-      activeTiltCard.classList.remove('p5-card-live');
-      activeTiltCard = null;
-    }
-
-    function applyCardTilt(clientX, clientY){
-      var el = document.elementFromPoint ? document.elementFromPoint(clientX, clientY) : null;
-      var card = el && el.closest ? el.closest(TILT_SEL) : null;
-      if(activeTiltCard && activeTiltCard !== card) resetTiltCard();
-      if(!card) return;
-      var r = card.getBoundingClientRect();
-      if(r.width > 0 && r.height > 0){
-        var rx = Math.max(-1, Math.min(1, ((clientX - r.left) / r.width - 0.5) * 2));
-        var ry = Math.max(-1, Math.min(1, ((clientY - r.top) / r.height - 0.5) * 2));
-        var isLesson = card.classList && card.classList.contains('lesson-card');
-        var mx = isLesson ? 4.5 : 2.5;
-        var my = isLesson ? 3.0 : 1.5;
-        var mr = isLesson ? 1.0 : 0.45;
-        card.style.setProperty('--p5-tilt-x', (rx * mx).toFixed(2) + 'px');
-        card.style.setProperty('--p5-tilt-y', (ry * my).toFixed(2) + 'px');
-        card.style.setProperty('--p5-tilt-r', (rx * mr).toFixed(2) + 'deg');
-        card.classList.add('p5-card-live');
-        activeTiltCard = card;
-      }
-    }
-
     window.addEventListener('pointermove', function(e){
       if(current !== 'p5' || reducedMotion()) return;
+      if(e.pointerType !== 'mouse' || (window.innerWidth || 0) < 768) return;
       var w = window.innerWidth || 1, h = window.innerHeight || 1;
       targetX = Math.max(-1, Math.min(1, (e.clientX / w - 0.5) * 2));
       targetY = Math.max(-1, Math.min(1, (e.clientY / h - 0.5) * 2));
-      schedule();
-      applyCardTilt(e.clientX, e.clientY);
-    }, { passive: true });
-
-    window.addEventListener('touchmove', function(e){
-      if(current !== 'p5' || reducedMotion()) return;
-      var t = e.touches && e.touches[0];
-      if(!t) return;
-      var w = window.innerWidth || 1, h = window.innerHeight || 1;
-      targetX = Math.max(-1, Math.min(1, (t.clientX / w - 0.5) * 2));
-      targetY = Math.max(-1, Math.min(1, (t.clientY / h - 0.5) * 2));
-      schedule();
-      applyCardTilt(t.clientX, t.clientY);
-    }, { passive: true });
-
-    window.addEventListener('pointerup', resetTiltCard, { passive: true });
-    window.addEventListener('pointercancel', resetTiltCard, { passive: true });
-    window.addEventListener('touchend', resetTiltCard, { passive: true });
-    window.addEventListener('touchcancel', resetTiltCard, { passive: true });
-
-    window.addEventListener('scroll', function(){
-      if(current !== 'p5' || reducedMotion()) return;
-      targetSy = window.scrollY || window.pageYOffset || 0;
-      schedule();
-    }, { passive: true });
-
-    window.addEventListener('deviceorientation', function(e){
-      if(current !== 'p5' || reducedMotion()) return;
-      if(e.gamma == null || e.beta == null) return;
-      targetX = Math.max(-1, Math.min(1, e.gamma / 28));
-      targetY = Math.max(-1, Math.min(1, (e.beta - 35) / 28));
       schedule();
     }, { passive: true });
 
     document.addEventListener('pointerdown', function(e){
       if(current !== 'p5' || reducedMotion()) return;
-      applyCardTilt(e.clientX, e.clientY);
       var hit = e.target && e.target.closest ? e.target.closest('.p5-cmd, .day-tab, .type-toggle-btn, .mode-btn, .vt-btn, .week-badge, .gh-card, .group-item, .lesson.is-tappable .lesson-card, .btn, .topbar, .progress-card') : null;
       if(!hit) return;
       spawnHitSpark(e.clientX, e.clientY);
@@ -468,7 +411,8 @@ window.AppStyles = (function(){
   var DRUM_KEYS_ANDROID = ['appearance', 'file', 'share', 'notify', 'data', 'center', 'about', 'contact', 'mygroup', 'group'];
   var DRUM_SUBMENUS = {
     appearance: ['app-system', 'app-light', 'app-dark', 'app-classic', 'app-p5', 'app-demo', 'app-back'],
-    share: ['share-qr', 'share-copy', 'share-native', 'share-save-this', 'share-save-next', 'share-img-this', 'share-img-next', 'share-back'],
+    share: ['share-qr', 'share-copy', 'share-native', 'share-save-this', 'share-save-both', 'share-save-next', 'share-img-this', 'share-img-both', 'share-img-next', 'share-back'],
+    imgtheme: ['img-light', 'img-dark', 'img-back'],
     mygroup: ['mg-info', 'mg-set', 'mg-pick', 'mg-clear', 'mg-back']
   };
   var drumMode = 'main';
@@ -479,6 +423,11 @@ window.AppStyles = (function(){
   var drumRayPool = {};
   var drumGeo = null;
   var drumSuppressClick = false;
+  var drumLiveTimer = 0;
+
+  function isDrumLocked(){
+    return drumMode === 'imgtheme';
+  }
 
   function activeDrumKeys(){
     if(drumMode !== 'main' && DRUM_SUBMENUS[drumMode]) return DRUM_SUBMENUS[drumMode];
@@ -502,6 +451,10 @@ window.AppStyles = (function(){
     if(drumRaf){
       cancelAnimationFrame(drumRaf);
       drumRaf = 0;
+    }
+    if(drumLiveTimer){
+      clearTimeout(drumLiveTimer);
+      drumLiveTimer = 0;
     }
   }
 
@@ -527,6 +480,7 @@ window.AppStyles = (function(){
     var sheet = document.getElementById('settings-sheet');
     var arena = document.getElementById('p5-radial-arena');
     if(current !== 'p5' || !sheet || !sheet.classList.contains('show')) return;
+    if(isDrumLocked()) return;
     if(arena) arena.classList.add('p5-drum-live');
     var base = drumRaf ? drumTarget : Math.round(drumPos);
     animateDrumTo(base + delta);
@@ -591,6 +545,7 @@ window.AppStyles = (function(){
 
       var onStart = function(clientY, target){
         if(current !== 'p5' || !sheet.classList.contains('show')) return;
+        if(isDrumLocked()) return;
         if(target && target.closest && target.closest('#p5-cmd-close, .p5-drum-nav')) return;
         cancelDrumAnim();
         dragging = true;
@@ -668,6 +623,7 @@ window.AppStyles = (function(){
       sheet.addEventListener('wheel', function(e){
         if(current !== 'p5' || !sheet.classList.contains('show')) return;
         e.preventDefault();
+        if(isDrumLocked()) return;
         wheelAccum += e.deltaY;
         if(Math.abs(wheelAccum) >= 14){
           var dir = wheelAccum > 0 ? 1 : -1;
@@ -678,8 +634,8 @@ window.AppStyles = (function(){
 
       window.addEventListener('keydown', function(e){
         if(current !== 'p5' || !sheet.classList.contains('show')) return;
-        if(e.key === 'ArrowUp'){ e.preventDefault(); spinDrumBy(-1); }
-        else if(e.key === 'ArrowDown'){ e.preventDefault(); spinDrumBy(1); }
+        if(e.key === 'ArrowUp'){ e.preventDefault(); if(!isDrumLocked()) spinDrumBy(-1); }
+        else if(e.key === 'ArrowDown'){ e.preventDefault(); if(!isDrumLocked()) spinDrumBy(1); }
         else if(e.key === 'Escape'){
           if(drumMode !== 'main'){
             e.preventDefault();
@@ -702,8 +658,8 @@ window.AppStyles = (function(){
     var arena = document.getElementById('p5-radial-arena');
     cancelDrumAnim();
     drumMode = mode;
-    drumPos = 0;
-    drumTarget = 0;
+    drumPos = (mode === 'imgtheme') ? 1 : 0;
+    drumTarget = drumPos;
     drumSuppressClick = false;
     if(arena){
       arena.classList.remove('p5-drum-live');
@@ -714,6 +670,10 @@ window.AppStyles = (function(){
   }
 
   function drumBack(){
+    if(drumMode === 'imgtheme'){
+      openDrumSub('share');
+      return true;
+    }
     if(drumMode !== 'main'){
       openDrumSub('main');
       return true;
@@ -730,6 +690,46 @@ window.AppStyles = (function(){
     if(arena) arena.setAttribute('data-drum-mode', 'main');
   }
 
+  var vinylBuilt = false;
+  function buildVinylSvg(){
+    if(vinylBuilt) return;
+    var svg = document.getElementById('p5-vinyl-svg');
+    if(!svg) return;
+    vinylBuilt = true;
+    var ns = 'http://www.w3.org/2000/svg';
+    function addEl(tag, attrs){
+      var el = document.createElementNS(ns, tag);
+      Object.keys(attrs).forEach(function(k){ el.setAttribute(k, attrs[k]); });
+      svg.appendChild(el);
+    }
+    var grooveRadii = [44, 52, 62, 74, 86, 98, 110, 122, 134, 146, 158, 170, 182, 192];
+    grooveRadii.forEach(function(r, i){
+      addEl('circle', {
+        cx: '0', cy: '0', r: String(r),
+        fill: 'none',
+        stroke: i % 4 === 0 ? 'rgba(255,253,247,0.14)' : (i % 4 === 2 ? 'rgba(232,17,45,0.22)' : 'rgba(255,255,255,0.06)'),
+        'stroke-width': i % 4 === 0 ? '1.2' : '0.8'
+      });
+    });
+    addEl('circle', { cx:'0', cy:'0', r:'36', fill:'none', stroke:'#0B0B0F', 'stroke-width':'2.2' });
+    addEl('circle', { cx:'0', cy:'0', r:'29', fill:'none', stroke:'rgba(255,253,247,0.55)', 'stroke-width':'1.1', 'stroke-dasharray':'6 4' });
+    for(var a = 0; a < 360; a += 15){
+      var rad = a * Math.PI / 180;
+      var rIn = (a % 30 === 0) ? 28 : 42;
+      var rOut = (a % 45 === 0) ? 196 : (a % 30 === 0 ? 184 : 162);
+      var x1 = (Math.cos(rad) * rIn).toFixed(1);
+      var y1 = (Math.sin(rad) * rIn).toFixed(1);
+      var x2 = (Math.cos(rad) * rOut).toFixed(1);
+      var y2 = (Math.sin(rad) * rOut).toFixed(1);
+      addEl('line', {
+        x1: x1, y1: y1, x2: x2, y2: y2,
+        stroke: (a % 45 === 0) ? 'rgba(255,253,247,0.24)' : (a % 30 === 0 ? 'rgba(232,17,45,0.34)' : 'rgba(255,255,255,0.10)'),
+        'stroke-width': (a % 45 === 0) ? '1.5' : '0.9',
+        'stroke-linecap': 'round'
+      });
+    }
+  }
+
   function renderDrum(isIntro){
     if(current !== 'p5' || !drumGeo) return;
     var arena = document.getElementById('p5-radial-arena');
@@ -739,154 +739,113 @@ window.AppStyles = (function(){
     var keys = drumGeo.keys;
     var n = keys.length;
     var ox = drumGeo.ox, oy = drumGeo.oy;
-    var R = drumGeo.R, ry = drumGeo.ry;
-    var wBase = drumGeo.wBase, hBase = drumGeo.hBase;
-    var qrW = drumGeo.qrW, qrH = drumGeo.qrH;
-    var minX = drumGeo.minX, maxX = drumGeo.maxX, minY = drumGeo.minY, maxY = drumGeo.maxY;
-    var maxD = Math.min(3.42, n >= 7 ? 3.42 : Math.max(2.35, (n - 1) / 2 + 0.15));
-    var stepAngleDeg = 13.8;
+    var R = drumGeo.R;
+    var stepAngleDeg = drumGeo.stepAngleDeg;
+
+    var rotor = document.getElementById('p5-vinyl-rotor');
+    if(rotor){
+      var vinylDeg = drumPos * stepAngleDeg;
+      rotor.style.transform = 'rotate(' + vinylDeg.toFixed(2) + 'deg) translateZ(0)';
+    }
 
     var qrIdx = keys.indexOf('share-qr');
     var dQr = qrIdx >= 0 ? wrapDelta(qrIdx - drumPos, n) : 99;
-    var whip = drumRaf ? Math.max(-5.5, Math.min(5.5, (drumTarget - drumPos) * 5.2)) : 0;
 
-    function clampX(v){ return Math.max(minX, Math.min(maxX, v)); }
-    function clampY(v){ return Math.max(minY, Math.min(maxY, v)); }
+    if(isIntro){
+      var allBtns = arena.querySelectorAll('.p5-cmd[data-ray]');
+      Array.prototype.forEach.call(allBtns, function(b){
+        var k = b.getAttribute('data-ray');
+        if(keys.indexOf(k) < 0){
+          b.classList.add('p5-cmd-hidden');
+          b.classList.remove('is-center');
+          if(drumRayPool[k]) drumRayPool[k].style.display = 'none';
+        }
+      });
+    }
 
-    var allBtns = arena.querySelectorAll('.p5-cmd[data-ray]');
-    Array.prototype.forEach.call(allBtns, function(b){
-      var k = b.getAttribute('data-ray');
-      if(keys.indexOf(k) < 0){
-        b.classList.add('p5-cmd-hidden');
-        b.classList.remove('is-center');
-        if(drumRayPool[k]) drumRayPool[k].style.display = 'none';
-      }
-    });
-
-    var introDelays = [150, 110, 70, 35, 75, 115, 155];
+    var introDelays = [120, 88, 56, 24, 60, 92, 124];
 
     keys.forEach(function(key, idx){
-      var btn = arena.querySelector('.p5-cmd[data-ray="' + key + '"]');
+      var btn = drumGeo.btnPool[key] || arena.querySelector('.p5-cmd[data-ray="' + key + '"]');
       var poly = drumRayPool[key];
       if(!btn) return;
 
-      btn.classList.toggle('p5-tone-paper', idx % 2 === 1);
-
-      var d = wrapDelta(idx - drumPos, n);
-      var ad = Math.abs(d);
-
-      if(ad > maxD){
-        btn.classList.add('p5-cmd-hidden');
-        btn.classList.remove('is-center');
-        if(poly) poly.style.display = 'none';
-        return;
+      if(isIntro){
+        btn.classList.toggle('p5-tone-paper', idx % 2 === 1);
       }
 
-      btn.classList.remove('p5-cmd-hidden');
-      btn.classList.toggle('is-center', ad < 0.35);
-
+      var d = wrapDelta(idx - drumPos, n);
       var isQr = (idx === qrIdx);
-      var scale = ad <= 2.0 ? Math.max(0.84, 1.06 - ad * 0.085) : Math.max(0.70, 0.89 - (ad - 2.0) * 0.14);
-      var w = isQr
-        ? Math.round(qrW * Math.max(0.86, 1.03 - ad * 0.06))
-        : Math.round(wBase * scale);
-      var h = isQr
-        ? Math.round(qrH * Math.max(0.78, 1.03 - ad * 0.065))
-        : Math.round(hBase * Math.max(0.80, 1.05 - ad * 0.065));
-
       var extraDeg = 0;
-      if(!isQr && qrIdx >= 0 && Math.abs(dQr) < 3.4){
-        extraDeg = (d > dQr ? 1 : -1) * 15 * Math.max(0, 1 - Math.abs(dQr) / 3.4);
+      if(!isQr && qrIdx >= 0 && Math.abs(dQr) < 2.2){
+        extraDeg = (d > dQr ? 1 : -1) * 14 * Math.max(0, 1 - Math.abs(dQr) / 2.2);
       }
 
       var thetaDeg = d * stepAngleDeg + extraDeg;
-      var thetaRad = thetaDeg * Math.PI / 180;
-      var rX = R * (1 + 0.045 * ad * ad);
-      var rY = ry * (1 + 0.03 * ad);
-      var absX = ox - rX * Math.cos(thetaRad);
-      var absY = oy + rY * Math.sin(thetaRad);
-      var rayDeg = Math.atan2(oy - absY, ox - absX) * 180 / Math.PI;
-      var tilt = (isQr ? (rayDeg - 4.5) : rayDeg) - whip * (0.45 + 0.25 * Math.min(2, ad));
+      var adeg = Math.abs(thetaDeg);
 
-      var opa, bri;
-      if(ad <= 2.0){
-        opa = Math.max(0.70, 1 - ad * 0.14);
-        bri = Math.max(0.52, 1 - ad * 0.22);
-      } else if(ad <= 3.0){
-        var tPeek = ad - 2.0;
-        opa = 0.72 - tPeek * 0.42;
-        bri = 0.56 - tPeek * 0.22;
-      } else {
-        opa = Math.max(0, 0.30 * ((maxD - ad) / Math.max(0.1, maxD - 3.0)));
-        bri = 0.34;
+      if(adeg >= 90){
+        if(!btn.classList.contains('p5-cmd-hidden')){
+          btn.classList.add('p5-cmd-hidden');
+          btn.classList.remove('is-center');
+        }
+        if(poly && poly.style.display !== 'none') poly.style.display = 'none';
+        return;
       }
-      var z = Math.round(12 - ad * 2.4);
 
-      btn.setAttribute('data-side', 'left');
-      btn.classList.toggle('is-peek', ad > 2.25);
-      btn.style.setProperty('--ray-x', absX.toFixed(1) + 'px');
-      btn.style.setProperty('--ray-y', absY.toFixed(1) + 'px');
-      btn.style.setProperty('--ray-w', w + 'px');
-      btn.style.setProperty('--ray-h', h + 'px');
+      var t = Math.min(1, adeg / 90);
+      var isCenter = adeg < (stepAngleDeg * 0.35);
+
+      if(btn.classList.contains('p5-cmd-hidden')) btn.classList.remove('p5-cmd-hidden');
+      btn.classList.toggle('is-center', isCenter);
+
+      var scale = isQr ? (1.02 - 0.18 * t) : (1.03 - 0.20 * Math.pow(t, 1.12));
+      var thetaRad = thetaDeg * Math.PI / 180;
+      var ux = -Math.cos(thetaRad);
+      var uy = Math.sin(thetaRad);
+      var absX = ox + R * ux;
+      var absY = oy + R * uy;
+      var tilt = -thetaDeg;
+
+      var darkAlpha = Math.max(0, Math.min(0.78, 0.78 * Math.pow(t, 1.3)));
+      var opa = t < 0.48
+        ? (1.0 - t * 0.14)
+        : Math.max(0, 0.94 * (1 - Math.pow((t - 0.48) / 0.52, 1.45)));
+      var z = Math.round(14 - t * 10);
+
+      btn.style.setProperty('--tx', absX.toFixed(1) + 'px');
+      btn.style.setProperty('--ty', absY.toFixed(1) + 'px');
       btn.style.setProperty('--cmd-tilt', tilt.toFixed(2) + 'deg');
-      btn.style.setProperty('--cmd-scale', '1');
+      btn.style.setProperty('--cmd-scale', scale.toFixed(3));
       btn.style.setProperty('--cmd-opa', opa.toFixed(3));
-      btn.style.setProperty('--cmd-bri', bri.toFixed(3));
+      btn.style.setProperty('--cmd-dark', darkAlpha.toFixed(3));
       btn.style.setProperty('--cmd-z', String(z));
-      btn.style.setProperty('--shoot-x', (ox - absX).toFixed(1) + 'px');
-      btn.style.setProperty('--shoot-y', (oy - absY).toFixed(1) + 'px');
 
       if(isIntro){
+        btn.style.setProperty('--shoot-x', (ox - absX).toFixed(1) + 'px');
+        btn.style.setProperty('--shoot-y', (oy - absY).toFixed(1) + 'px');
         var slotIdx = Math.max(0, Math.min(6, Math.round(d) + 3));
-        var delayMs = introDelays[slotIdx] || 90;
-        var hitRot = ((slotIdx % 2 === 0 ? 1 : -1) * (3.5 + (slotIdx % 2) * 1.5)).toFixed(1) + 'deg';
+        var delayMs = introDelays[slotIdx] || 75;
+        var hitRot = ((slotIdx % 2 === 0 ? 1 : -1) * (3.2 + (slotIdx % 2) * 1.4)).toFixed(1) + 'deg';
         btn.style.setProperty('--p5-delay', delayMs + 'ms');
         btn.style.setProperty('--hit-r', hitRot);
       }
 
       if(poly){
-        var dx = absX - ox;
-        var dy = absY - oy;
-        var dist = Math.hypot(dx, dy) || 1;
-        var ux = dx / dist;
-        var uy = dy / dist;
-        var nx = -uy;
-        var ny = ux;
-        var tipDist = dist + w * 0.5;
-        var lx = ox + ux * tipDist;
-        var ly = oy + uy * tipDist;
-        var halfTip = 1.6;
-        var halfEnd = h * 0.48 + 3;
-        var spear = 14;
-
-        var p1x = ox + nx * halfTip;
-        var p1y = oy + ny * halfTip;
-        var p2x = clampX(lx + nx * halfEnd);
-        var p2y = clampY(ly + ny * halfEnd);
-        var tipX = clampX(lx + ux * spear);
-        var tipY = clampY(ly + uy * spear);
-        var p3x = clampX(lx - nx * halfEnd);
-        var p3y = clampY(ly - ny * halfEnd);
-        var p4x = ox - nx * halfTip;
-        var p4y = oy - ny * halfTip;
-
-        poly.style.display = 'block';
+        if(poly.style.display === 'none') poly.style.display = 'block';
         poly.style.opacity = opa.toFixed(3);
-        poly.style.setProperty('--ray-opa', opa.toFixed(3));
-        poly.classList.toggle('is-center', ad < 0.35);
-        if(isIntro){
-          var sIdx = Math.max(0, Math.min(6, Math.round(d) + 3));
-          poly.style.setProperty('--p5-delay', (introDelays[sIdx] || 90) + 'ms');
-        }
-        poly.setAttribute('points',
-          p1x.toFixed(1) + ',' + p1y.toFixed(1) + ' ' +
-          p2x.toFixed(1) + ',' + p2y.toFixed(1) + ' ' +
-          tipX.toFixed(1) + ',' + tipY.toFixed(1) + ' ' +
-          p3x.toFixed(1) + ',' + p3y.toFixed(1) + ' ' +
-          p4x.toFixed(1) + ',' + p4y.toFixed(1)
-        );
+        poly.style.transform = 'rotate(' + tilt.toFixed(2) + 'deg)';
+        poly.classList.toggle('is-center', isCenter);
       }
     });
+
+    if(isIntro){
+      if(drumLiveTimer) clearTimeout(drumLiveTimer);
+      drumLiveTimer = setTimeout(function(){
+        var ar = document.getElementById('p5-radial-arena');
+        if(ar) ar.classList.add('p5-drum-live');
+      }, 370);
+    }
   }
 
   function layoutRays(opts){
@@ -896,6 +855,8 @@ window.AppStyles = (function(){
     var arena = document.getElementById('p5-radial-arena');
     var beamsSvg = document.getElementById('p5-ray-beams');
     if(!sheet || !arena || !beamsSvg) return;
+
+    buildVinylSvg();
 
     var wasOpen = sheet.classList.contains('show');
     if(!wasOpen){
@@ -921,51 +882,77 @@ window.AppStyles = (function(){
 
     var rightOff = Math.round(Math.max(28, Math.min(34, appW * 0.075)));
     var ox = appRect.right - rightOff;
-    var oy = Math.max(195, Math.min(vh - 195, Math.round(vh * 0.50)));
+    var oy = Math.max(200, Math.min(vh - 200, Math.round(vh * 0.50)));
+
+    var leftSpace = ox - appRect.left;
+    var halfH = Math.min(oy, vh - oy);
+    var maxOuter = Math.max(185, Math.min(leftSpace - 10, halfH - 10));
+    var innerGap = Math.round(Math.max(36, Math.min(48, maxOuter * 0.17)));
+    var wBase = Math.round(Math.max(156, Math.min(284, maxOuter - innerGap)));
+    var R = innerGap + wBase * 0.5;
+    var hBase = Math.round(Math.max(54, Math.min(64, vh * 0.082)));
+    var discR = Math.round(maxOuter + 14);
 
     sheet.style.setProperty('--p5-ox', ox.toFixed(1) + 'px');
     sheet.style.setProperty('--p5-oy', oy.toFixed(1) + 'px');
     sheet.style.setProperty('--hub-dx', (sx - ox).toFixed(1) + 'px');
     sheet.style.setProperty('--hub-dy', (sy - oy).toFixed(1) + 'px');
-
-    var baseAbsX = appRect.left + Math.round(appW * 0.43);
-    var R = Math.max(150, ox - baseAbsX);
-    var ry = Math.min(R * 1.48, vh * 0.46);
-    var wBase = Math.round(Math.max(226, Math.min(340, appW * 0.67)));
-    var hBase = Math.round(Math.max(48, Math.min(58, vh * 0.075)));
-    var stepY = Math.round(hBase + Math.max(19, Math.round(wBase * 0.075)));
-    var qrW = Math.round(Math.min(wBase * 1.06, 316));
-    var qrH = Math.round(Math.max(168, Math.min(206, vh * 0.255)));
+    sheet.style.setProperty('--vinyl-d', (discR * 2) + 'px');
 
     var keys = activeDrumKeys();
+    var stepAngleDeg = (drumMode === 'imgtheme') ? 32 : (keys.length <= 6 ? (176 / keys.length) : 28.5);
+    var stepY = Math.max(52, Math.round(R * stepAngleDeg * Math.PI / 180));
+    var qrW = Math.round(Math.min(wBase * 1.06, maxOuter - innerGap + 16, 294));
+    var qrH = Math.round(Math.max(138, Math.min(180, vh * 0.24)));
 
     beamsSvg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
     beamsSvg.setAttribute('width', String(vw));
     beamsSvg.setAttribute('height', String(vh));
     while(beamsSvg.firstChild) beamsSvg.removeChild(beamsSvg.firstChild);
     drumRayPool = {};
+    var btnPool = {};
 
     var ns = 'http://www.w3.org/2000/svg';
     keys.forEach(function(key, idx){
+      var isQr = (key === 'share-qr');
+      var wItem = isQr ? qrW : wBase;
+      var hItem = isQr ? qrH : hBase;
+      var btn = arena.querySelector('.p5-cmd[data-ray="' + key + '"]');
+      if(btn){
+        btnPool[key] = btn;
+        btn.style.width = wItem + 'px';
+        btn.style.height = hItem + 'px';
+      }
+
       var rayPoly = document.createElementNS(ns, 'polygon');
       rayPoly.setAttribute('class', 'p5-ray-poly ' + (idx % 2 === 0 ? 'p5-ray-crimson' : 'p5-ray-dark'));
       rayPoly.setAttribute('data-ray', key);
+      var tipDist = R + wItem * 0.50;
+      var lx = ox - tipDist;
+      var halfTip = 2;
+      var halfEnd = hItem * 0.46 + 3;
+      var spear = 14;
+      rayPoly.setAttribute('points',
+        ox.toFixed(1) + ',' + (oy + halfTip).toFixed(1) + ' ' +
+        lx.toFixed(1) + ',' + (oy + halfEnd).toFixed(1) + ' ' +
+        (lx - spear).toFixed(1) + ',' + oy.toFixed(1) + ' ' +
+        lx.toFixed(1) + ',' + (oy - halfEnd).toFixed(1) + ' ' +
+        ox.toFixed(1) + ',' + (oy - halfTip).toFixed(1)
+      );
+      rayPoly.style.transformOrigin = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
       beamsSvg.appendChild(rayPoly);
       drumRayPool[key] = rayPoly;
     });
 
     drumGeo = {
       keys: keys,
+      btnPool: btnPool,
       ox: ox, oy: oy,
-      R: R, ry: ry,
-      baseAbsX: baseAbsX,
+      R: R,
       wBase: wBase, hBase: hBase,
       qrW: qrW, qrH: qrH,
-      stepY: stepY,
-      minX: Math.max(4, appRect.left + 4),
-      maxX: Math.min(vw - 4, appRect.right - 4),
-      minY: 6,
-      maxY: vh - 6
+      stepAngleDeg: stepAngleDeg,
+      stepY: stepY
     };
 
     renderDrum(!wasOpen || !!opts.intro);
@@ -983,6 +970,12 @@ window.AppStyles = (function(){
     syncChrome();
     renderSeg();
     refreshTypography();
+    var hintText = document.getElementById('logo-hint-text');
+    if(hintText){
+      hintText.textContent = (id==='p5')
+        ? 'Нажмите на логотип, чтобы вернуть классику'
+        : 'Нажмите на логотип, чтобы включить тему';
+    }
     if(id==='p5'){
       var sheet = document.getElementById('settings-sheet');
       if(sheet && sheet.classList.contains('show')) requestAnimationFrame(layoutRays);

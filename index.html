@@ -154,10 +154,23 @@
   .onboard-mark{
     width:44px;height:44px;border-radius:14px;background:var(--primary);
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
-    box-shadow:var(--shadow);
+    box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
   }
+  .onboard-mark:active{transform:scale(.94);}
   .onboard-mark svg{width:22px;height:22px;}
   .onboard h1{font-size:22px;line-height:1.2;font-weight:700;margin:0;letter-spacing:-.2px;color:var(--text);}
+  .logo-hint{
+    display:flex;align-items:flex-end;gap:7px;
+    margin-top:-10px;padding-left:10px;
+    font-size:12.5px;font-weight:500;line-height:1.25;
+    color:var(--text-secondary);user-select:none;
+  }
+  .logo-hint-arrow{
+    width:32px;height:24px;flex-shrink:0;
+    color:var(--primary);margin-bottom:2px;
+  }
+  .logo-hint-text{padding-bottom:1px;}
 
   .quick-continue{
     background:var(--accent-solid);border-radius:var(--radius-lg);padding:14px 16px;
@@ -307,7 +320,7 @@
 
   /* ---------- Main ---------- */
   .header-sticky{
-    position:sticky;top:0;z-index:5;background:var(--bg);
+    position:sticky;top:0;z-index:17;background:var(--bg);
     padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
     display:flex;flex-direction:column;gap:8px;
   }
@@ -323,6 +336,7 @@
   .term-title{font-size:12px;color:var(--text-tertiary);font-weight:500;text-transform:uppercase;letter-spacing:.4px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .topbar-group-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;}
+  .topbar-main-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;min-width:0;}
   .tg-link{
     display:flex;align-items:center;gap:4px;flex-shrink:0;
     font-size:12px;font-weight:500;color:var(--primary);text-decoration:none;
@@ -331,10 +345,12 @@
   .tg-link svg{width:13px;height:13px;flex-shrink:0;}
   .tg-link:active{opacity:.7;}
   .group-btn{
-    display:flex;align-items:center;gap:6px;background:none;border:none;padding:2px 0 0;
+    display:flex;align-items:center;gap:5px;background:none;border:none;padding:2px 0 0;
     font-size:21px;font-weight:700;color:var(--text);letter-spacing:-.2px;
+    min-width:0;flex:0 1 auto;text-align:left;
   }
-  .group-btn svg{width:16px;height:16px;color:var(--text-tertiary);margin-top:2px;}
+  #current-group{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:inline-block;}
+  .group-btn svg{width:16px;height:16px;color:var(--text-tertiary);margin-top:2px;flex-shrink:0;}
   .icon-btn{
     width:40px;height:40px;border-radius:50%;border:none;background:var(--surface-container);
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -623,6 +639,46 @@
   }
   .share-copy-btn.copied{background:var(--secondary-container);color:var(--on-secondary-container);}
 
+  .share-img-row{display:flex;gap:6px;}
+  .share-img-row .btn{flex:1 1 0;min-width:0;padding:12px 6px;font-size:13px;white-space:nowrap;}
+  @keyframes gold-shimmer{
+    0%{background-position:0% 50%;}
+    100%{background-position:220% 50%;}
+  }
+  .btn-gold-shimmer{
+    background:linear-gradient(115deg, #B87B00 0%, #FFD24A 26%, #FFF6C4 48%, #E59800 72%, #FFD24A 100%) !important;
+    background-size:220% 100% !important;
+    color:#211400 !important;
+    font-weight:700 !important;
+    border:1.5px solid rgba(155,100,0,.45);
+    box-shadow:0 3px 14px rgba(240,175,18,.42), inset 0 1px 0 rgba(255,255,255,.55);
+    animation:gold-shimmer 2.8s linear infinite;
+  }
+
+  #img-theme-scrim{z-index:35;}
+  #img-theme-sheet{z-index:36;}
+  .img-theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0 4px;}
+  .img-theme-card{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:14px 10px;border-radius:var(--radius-md);
+    border:2px solid var(--outline);background:var(--surface-container);
+    color:var(--text);cursor:pointer;text-align:center;
+    transition:transform .1s ease, border-color .15s ease;
+  }
+  .img-theme-card:active{transform:scale(.97);border-color:var(--primary);}
+  .img-theme-swatch{
+    width:100%;height:56px;border-radius:10px;border:1.5px solid var(--outline);
+    display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;
+  }
+  .img-theme-swatch.is-light{background:#FFFFFF;border-color:#DEDCEA;}
+  .img-theme-swatch.is-dark{background:#131218;border-color:#39373F;}
+  .img-theme-swatch-bar{height:9px;border-radius:5px;width:64%;background:var(--primary);}
+  .img-theme-swatch-line{height:6px;border-radius:3px;width:86%;opacity:.26;}
+  .img-theme-swatch.is-light .img-theme-swatch-line{background:#1B1B23;}
+  .img-theme-swatch.is-dark .img-theme-swatch-line{background:#EAE7F0;}
+  .img-theme-label{font-size:15px;font-weight:700;}
+  .img-theme-sub{font-size:11.5px;color:var(--text-secondary);margin-top:-4px;}
+
   .week-badge .wb-chev{width:12px;height:12px;color:var(--text-tertiary);flex-shrink:0;}
   .week-badge:active{background:var(--surface-container);}
 
@@ -812,6 +868,13 @@
         </div>
         <h1>Расписание</h1>
       </div>
+      <div class="logo-hint hide-on-search" id="logo-hint">
+        <svg class="logo-hint-arrow" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M32 20 C18 20 13 13 13 4"/>
+          <path d="M8 9 13 3.5 18 9"/>
+        </svg>
+        <span class="logo-hint-text" id="logo-hint-text">Нажмите на логотип, чтобы включить тему</span>
+      </div>
 
       <div class="type-row">
         <button class="icon-btn search-open-btn" id="search-open-btn" aria-label="Поиск группы или преподавателя">
@@ -917,12 +980,14 @@
     <div class="header-sticky">
       <div class="topbar">
         <div class="topbar-left">
-          <div class="p5-hud" id="p5-hud" aria-hidden="true"></div>
           <div class="term-title" id="term-title">—</div>
-          <button class="group-btn" id="group-switch-btn">
-            <span id="current-group">—</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
+          <div class="topbar-main-row">
+            <button class="group-btn" id="group-switch-btn">
+              <span id="current-group">—</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="p5-hud" id="p5-hud" aria-hidden="true"></div>
+          </div>
         </div>
         <button class="icon-btn" id="settings-btn" aria-label="Настройки">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1018,6 +1083,13 @@
 
   <div class="p5-battle-menu">
     <div class="p5-radial-arena" id="p5-radial-arena">
+      <div class="p5-vinyl-mask" id="p5-vinyl-mask" aria-hidden="true">
+        <div class="p5-vinyl-rotor" id="p5-vinyl-rotor">
+          <svg class="p5-vinyl-svg" id="p5-vinyl-svg" viewBox="-200 -200 400 400"></svg>
+        </div>
+        <div class="p5-vinyl-shade"></div>
+        <div class="p5-vinyl-cut-edge"></div>
+      </div>
       <svg class="p5-ray-beams" id="p5-ray-beams" aria-hidden="true"></svg>
       <div class="p5-arena-core" id="p5-arena-core" aria-hidden="true">
         <div class="p5-core-rays"></div>
@@ -1025,7 +1097,7 @@
       <button type="button" class="p5-drum-nav p5-only-cmd" id="p5-drum-up" aria-label="Прокрутить вверх">▲</button>
       <button type="button" class="p5-drum-nav p5-only-cmd" id="p5-drum-down" aria-label="Прокрутить вниз">▼</button>
 
-      <button class="sheet-row p5-cmd" data-ray="mygroup" id="open-mygroup" style="--p5-i:0">
+      <button class="sheet-row p5-cmd" data-ray="mygroup" id="open-mygroup" style="--p5-i:0;--p5-tile-shadow:#E8112D">
         <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </span>
@@ -1034,7 +1106,7 @@
         <span class="sheet-row-hint" id="mygroup-hint"></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="group" id="sheet-change-group" style="--p5-i:1">
+      <button class="sheet-row p5-cmd" data-ray="group" id="sheet-change-group" style="--p5-i:1;--p5-tile-shadow:#5CC8FF">
         <span class="p5-cmd-badge" style="--p5-ring:#5CC8FF">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
         </span>
@@ -1042,7 +1114,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ГРУППА</span><span class="p5-cmd-sub">сменить</span></span>
       </button>
 
-      <button type="button" class="sheet-row p5-cmd" data-ray="appearance" id="open-appearance" style="--p5-i:2">
+      <button type="button" class="sheet-row p5-cmd" data-ray="appearance" id="open-appearance" style="--p5-i:2;--p5-tile-shadow:#FFD24A">
         <span class="p5-cmd-badge" style="--p5-ring:#FFE066">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.07 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
         </span>
@@ -1051,7 +1123,7 @@
         <span class="sheet-row-hint" id="appearance-hint"></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="file" id="sheet-reupload" style="--p5-i:3">
+      <button class="sheet-row p5-cmd" data-ray="file" id="sheet-reupload" style="--p5-i:3;--p5-tile-shadow:#FF5EDB">
         <span class="p5-cmd-badge" style="--p5-ring:#FF5EDB">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         </span>
@@ -1059,7 +1131,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ФАЙЛ</span><span class="p5-cmd-sub">загрузить .xls</span></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="share" id="sheet-share" style="--p5-i:4">
+      <button class="sheet-row p5-cmd" data-ray="share" id="sheet-share" style="--p5-i:4;--p5-tile-shadow:#E8112D">
         <span class="p5-cmd-badge" style="--p5-ring:#5FE0A0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
         </span>
@@ -1067,7 +1139,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ДЕЛИТЬСЯ</span><span class="p5-cmd-sub">QR и ссылка</span></span>
       </button>
 
-      <a class="sheet-row p5-cmd" data-ray="center" id="sheet-center" href="https://patrlza.github.io/Center/" target="_blank" rel="noopener" style="--p5-i:5">
+      <a class="sheet-row p5-cmd" data-ray="center" id="sheet-center" href="https://patrlza.github.io/Center/" target="_blank" rel="noopener" style="--p5-i:5;--p5-tile-shadow:#6699FF">
         <span class="p5-cmd-badge" style="--p5-ring:#6699FF">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
         </span>
@@ -1075,7 +1147,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ЦЕНТР</span><span class="p5-cmd-sub">все сервисы</span></span>
       </a>
 
-      <button class="sheet-row p5-cmd" data-ray="about" id="sheet-about" style="--p5-i:6">
+      <button class="sheet-row p5-cmd" data-ray="about" id="sheet-about" style="--p5-i:6;--p5-tile-shadow:#FF9142">
         <span class="p5-cmd-badge" style="--p5-ring:#FF9142">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
         </span>
@@ -1083,7 +1155,7 @@
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ПРОЕКТ</span><span class="p5-cmd-sub">информация</span></span>
       </button>
 
-      <button class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" style="--p5-i:7">
+      <button class="sheet-row p5-cmd" data-ray="contact" id="sheet-contact" style="--p5-i:7;--p5-tile-shadow:#E8112D">
         <span class="p5-cmd-badge" style="--p5-ring:#FF4259">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.94 4.6 18.6 20.36c-.25 1.1-.9 1.37-1.83.85l-5.06-3.73-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.16 9.4-8.5c.41-.36-.09-.56-.63-.2L6.3 13.1l-5.02-1.57c-1.09-.34-1.11-1.09.23-1.61L20.57 3.6c.91-.34 1.7.2 1.37 1z"/></svg>
         </span>
@@ -1092,7 +1164,7 @@
       </button>
 
       <div class="android-only" id="android-settings">
-        <button class="sheet-row p5-cmd" data-ray="notify" id="open-notify-sheet" style="--p5-i:8">
+        <button class="sheet-row p5-cmd" data-ray="notify" id="open-notify-sheet" style="--p5-i:8;--p5-tile-shadow:#5CC8FF">
           <span class="p5-cmd-badge" style="--p5-ring:#5CC8FF">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
           </span>
@@ -1100,7 +1172,7 @@
           <span class="p5-cmd-copy"><span class="p5-cmd-main">ЗВОНКИ</span><span class="p5-cmd-sub">уведомления</span></span>
           <span class="sheet-row-hint" id="notify-hint"></span>
         </button>
-        <button class="sheet-row p5-cmd" data-ray="data" id="open-data-sheet" style="--p5-i:9">
+        <button class="sheet-row p5-cmd" data-ray="data" id="open-data-sheet" style="--p5-i:9;--p5-tile-shadow:#5FE0A0">
           <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           </span>
@@ -1168,47 +1240,79 @@
           <span class="p5-cmd-sub" id="p5-qr-sub">нажми · скопировать</span>
         </div>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-copy" id="p5-sub-share-copy">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-copy" id="p5-sub-share-copy" style="--p5-tile-shadow:#5FE0A0">
         <span class="p5-cmd-badge" style="--p5-ring:#5FE0A0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ССЫЛКА</span><span class="p5-cmd-sub" id="p5-copy-sub">скопировать адрес</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-native" id="p5-sub-share-native">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-native" id="p5-sub-share-native" style="--p5-tile-shadow:#5CC8FF">
         <span class="p5-cmd-badge" style="--p5-ring:#5CC8FF">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ПОДЕЛИТЬСЯ</span><span class="p5-cmd-sub">отправить ссылку…</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-this" id="p5-sub-share-save-this">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-this" id="p5-sub-share-save-this" style="--p5-tile-shadow:#E8112D">
         <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">СОХРАНИТЬ</span><span class="p5-cmd-sub">картинка · эта неделя</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-next" id="p5-sub-share-save-next">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-gold-shimmer" data-submenu="share" data-ray="share-save-both" id="p5-sub-share-save-both">
+        <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </span>
+        <span class="p5-cmd-copy"><span class="p5-cmd-main">СОХРАНИТЬ</span><span class="p5-cmd-sub">картинка · чёт и нечёт</span></span>
+      </button>
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-save-next" id="p5-sub-share-save-next" style="--p5-tile-shadow:#FF9142">
         <span class="p5-cmd-badge" style="--p5-ring:#FF9142">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">СОХРАНИТЬ</span><span class="p5-cmd-sub">картинка · след. неделя</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-img-this" id="p5-sub-share-img-this">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-img-this" id="p5-sub-share-img-this" style="--p5-tile-shadow:#FF5EDB">
         <span class="p5-cmd-badge" style="--p5-ring:#FF5EDB">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ОТПРАВИТЬ</span><span class="p5-cmd-sub">фото · эта неделя</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-img-next" id="p5-sub-share-img-next">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-gold-shimmer" data-submenu="share" data-ray="share-img-both" id="p5-sub-share-img-both">
+        <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </span>
+        <span class="p5-cmd-copy"><span class="p5-cmd-main">ОТПРАВИТЬ</span><span class="p5-cmd-sub">фото · чёт и нечёт</span></span>
+      </button>
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="share" data-ray="share-img-next" id="p5-sub-share-img-next" style="--p5-tile-shadow:#FF4259">
         <span class="p5-cmd-badge" style="--p5-ring:#FF4259">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">ОТПРАВИТЬ</span><span class="p5-cmd-sub">фото · след. неделя</span></span>
       </button>
-      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="share" data-ray="share-back" id="p5-sub-share-back">
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="share" data-ray="share-back" id="p5-sub-share-back" style="--p5-tile-shadow:#E8112D">
         <span class="p5-cmd-badge" style="--p5-ring:#FFFDF7">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </span>
         <span class="p5-cmd-copy"><span class="p5-cmd-main">← НАЗАД</span><span class="p5-cmd-sub">в настройки</span></span>
+      </button>
+
+      <!-- P5 подменю: Выбор темы сохраняемой картинки (3 кнопки без прокрутки) -->
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="imgtheme" data-ray="img-light" id="p5-sub-img-light" style="--p5-tile-shadow:#FFD24A">
+        <span class="p5-cmd-badge" style="--p5-ring:#FFD24A">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.07 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </span>
+        <span class="p5-cmd-copy"><span class="p5-cmd-main">СВЕТЛАЯ</span><span class="p5-cmd-sub">светлый фон картинки</span></span>
+      </button>
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd" data-submenu="imgtheme" data-ray="img-dark" id="p5-sub-img-dark" style="--p5-tile-shadow:#5CC8FF">
+        <span class="p5-cmd-badge" style="--p5-ring:#5CC8FF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+        <span class="p5-cmd-copy"><span class="p5-cmd-main">ТЁМНАЯ</span><span class="p5-cmd-sub">тёмный фон картинки</span></span>
+      </button>
+      <button type="button" class="sheet-row p5-cmd p5-only-cmd p5-back-cmd" data-submenu="imgtheme" data-ray="img-back" id="p5-sub-img-back" style="--p5-tile-shadow:#E8112D">
+        <span class="p5-cmd-badge" style="--p5-ring:#FFFDF7">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </span>
+        <span class="p5-cmd-copy"><span class="p5-cmd-main">← НАЗАД</span><span class="p5-cmd-sub">в меню экспорта</span></span>
       </button>
 
       <!-- P5 подменю: Моя группа -->
@@ -1394,14 +1498,16 @@
   <div class="sheet-block-title" style="padding-top:14px;">Расписание картинкой (с QR-кодом)</div>
   <div class="sheet-note" style="padding-top:0;">В приложении картинка сохраняется в галерею, в папку «Расписание». На сайте — скачивается файл.</div>
   <div class="sheet-note" style="padding:2px 0 4px;font-weight:600;color:var(--text);">Сохранить</div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn btn-filled" id="share-save-this" style="flex:1;padding:12px 8px;">Эта неделя</button>
-    <button class="btn btn-filled" id="share-save-next" style="flex:1;padding:12px 8px;">Следующая</button>
+  <div class="share-img-row">
+    <button class="btn btn-filled" id="share-save-this">Эта неделя</button>
+    <button class="btn btn-gold-shimmer" id="share-save-both">Чёт / Нечёт</button>
+    <button class="btn btn-filled" id="share-save-next">Следующая</button>
   </div>
   <div class="sheet-note" style="padding:10px 0 4px;font-weight:600;color:var(--text);">Отправить</div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn btn-tonal" id="share-img-this" style="flex:1;padding:12px 8px;">Эта неделя</button>
-    <button class="btn btn-tonal" id="share-img-next" style="flex:1;padding:12px 8px;">Следующая</button>
+  <div class="share-img-row">
+    <button class="btn btn-tonal" id="share-img-this">Эта неделя</button>
+    <button class="btn btn-gold-shimmer" id="share-img-both">Чёт / Нечёт</button>
+    <button class="btn btn-tonal" id="share-img-next">Следующая</button>
   </div>
   <div class="sheet-block-title" style="padding-top:16px;">Автоматически</div>
   <div class="sheet-toggle-row is-disabled" style="padding:6px 0;">
@@ -1411,6 +1517,32 @@
   <div class="sheet-toggle-row is-disabled" style="padding:6px 0;">
     <div class="sheet-toggle-label">Отправлять в Telegram-группу (бот «Расписание») <span class="sheet-toggle-soon">скоро</span></div>
     <button class="switch" aria-checked="false" aria-disabled="true"><span class="switch-knob"></span></button>
+  </div>
+</div>
+
+<!-- Выбор темы для картинки расписания -->
+<div class="scrim" id="img-theme-scrim"></div>
+<div class="sheet" id="img-theme-sheet">
+  <div class="sheet-handle"></div>
+  <div class="share-title">Тема картинки</div>
+  <div class="sheet-note" id="img-theme-desc" style="text-align:center;padding-top:0;">Выберите оформление итоговой картинки</div>
+  <div class="img-theme-grid">
+    <button type="button" class="img-theme-card" id="img-theme-light">
+      <span class="img-theme-swatch is-light">
+        <span class="img-theme-swatch-bar"></span>
+        <span class="img-theme-swatch-line"></span>
+      </span>
+      <span class="img-theme-label">Светлая тема</span>
+      <span class="img-theme-sub">яркий чистый лист</span>
+    </button>
+    <button type="button" class="img-theme-card" id="img-theme-dark">
+      <span class="img-theme-swatch is-dark">
+        <span class="img-theme-swatch-bar"></span>
+        <span class="img-theme-swatch-line"></span>
+      </span>
+      <span class="img-theme-label">Тёмная тема</span>
+      <span class="img-theme-sub">глубокий контраст</span>
+    </button>
   </div>
 </div>
 
@@ -1740,7 +1872,7 @@
       return ANDROID[name].apply(ANDROID, Array.prototype.slice.call(arguments, 1));
     }catch(e){ return undefined; }
   }
-  var prefs = { theme:'system', style:'p5', demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
+  var prefs = { theme:'system', style:'default', demoEnabled:false, scheduleType:'spo', remind:false, remindMode:'first', remindMin:20, myGroup:null, notifyNew:true, notifyNews:true };
   var tickTimer=null;
   var BREAK_MIN_GAP = 15;   // minutes — shorter gaps are just passing time between pairs
   var BREAK_MAX_GAP = 100000; // effectively no cap — any free stretch gets its own tile now
@@ -3784,6 +3916,8 @@
 
   // ---------- картинка недели с QR-кодом ----------
   var TYPE_ACCENT = { spo:'#4B4ADB', vo:'#D8432E', evening:'#0E8A6B', mag:'#9333B8' };
+  var TYPE_P5_ACCENT = { spo:'#E8112D', vo:'#FF7A1A', evening:'#2FBF71', mag:'#8B2FD6' };
+  var TYPE_P5_ACCENT_DARK = { spo:'#FF2B45', vo:'#FF9142', evening:'#5FE0A0', mag:'#C08BFF' };
   function hexA(hex, a){
     var n = parseInt(hex.slice(1), 16);
     return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
@@ -3817,10 +3951,34 @@
     ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
     ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
   }
-  async function buildWeekImageCanvas(offset){
+  function drawP5Star(ctx, cx, cy, rOut, rIn, fill, stroke){
+    ctx.beginPath();
+    for(var s=0; s<10; s++){
+      var rad = (-90 + s*36) * Math.PI / 180;
+      var rr = (s%2===0) ? rOut : rIn;
+      var sx = cx + Math.cos(rad)*rr, sy = cy + Math.sin(rad)*rr;
+      if(s===0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+    if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  async function buildWeekImageCanvas(mode, imgTheme){
+    var isBoth = (mode === 'both');
+    var offset = isBoth ? 0 : (mode || 0);
+    var activeStyle = (window.AppStyles && window.AppStyles.currentStyle) || prefs.style || 'default';
+    var isP5 = (activeStyle === 'p5');
+    var isDark = (imgTheme === 'dark');
     try{
-      if(document.fonts && document.fonts.load) await Promise.all([document.fonts.load('700 21px Roboto'), document.fonts.load('400 18px Roboto')]);
+      if(document.fonts && document.fonts.load){
+        await Promise.all([
+          document.fonts.load('700 24px Roboto'),
+          document.fonts.load('400 20px Roboto'),
+          isP5 ? document.fonts.load('italic 700 32px Oswald') : Promise.resolve()
+        ]);
+      }
     }catch(e){}
+
     var base = new Date(); base.setHours(12,0,0,0); base.setDate(base.getDate()+offset*7);
     var mon = new Date(base); mon.setDate(mon.getDate() - ((mon.getDay()+6)%7));
     var info = getWeekInfoForDate(mon);
@@ -3829,120 +3987,476 @@
     var days = [], slotEnd = {};
     for(var i=0; i<6; i++){
       var date = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+i, 12, 0, 0);
-      var dayName = WEEKDAY_INDEX[date.getDay()];
-      var lessons = annotateParityFor(getRawLessons(dayName), info.parity)
-        .filter(function(l){ return !l.isGhost && l.startMin!=null; })
-        .sort(function(a,b){ return a.startMin-b.startMin; });
+      var dayName = WEEKDAY_INDEX[i+1];
+      var raw = getRawLessons(dayName);
+      var lessons;
+      if(isBoth){
+        lessons = raw
+          .filter(function(l){ return l.startMin!=null; })
+          .sort(function(a,b){
+            if(a.startMin!==b.startMin) return a.startMin-b.startMin;
+            var pa = a.parity==='odd' ? 1 : (a.parity==='even' ? 2 : 0);
+            var pb = b.parity==='odd' ? 1 : (b.parity==='even' ? 2 : 0);
+            return pa - pb;
+          });
+      } else {
+        lessons = annotateParityFor(raw, info.parity)
+          .filter(function(l){ return !l.isGhost && l.startMin!=null; })
+          .sort(function(a,b){ return a.startMin-b.startMin; });
+      }
       lessons.forEach(function(l){ if(slotEnd[l.startMin]==null) slotEnd[l.startMin] = l.endMin; });
-      days.push({ date:date, name:DAY_SHORT[dayName]||'', lessons:lessons });
+      days.push({ date:date, dayName:dayName, name:DAY_SHORT[dayName]||'', fullName:DAY_TITLE[dayName]||'', lessons:lessons });
     }
     var slots = Object.keys(slotEnd).map(Number).sort(function(a,b){ return a-b; });
-    var accent = TYPE_ACCENT[currentType] || '#4B4ADB';
-    var W = 1500, M = 48, TIMEW = 116, COLW = (W-2*M-TIMEW)/6, HEAD = 210, DAYH = 78, FOOT = 250, GAP = 10;
+
+    var accent = isP5
+      ? (isDark ? (TYPE_P5_ACCENT_DARK[currentType] || '#FF2B45') : (TYPE_P5_ACCENT[currentType] || '#E8112D'))
+      : (TYPE_ACCENT[currentType] || '#4B4ADB');
+    var pal = isP5 ? {
+      bg: isDark ? '#0A0A0F' : '#EFE6D4',
+      headerBg: isDark ? '#14080C' : '#0B0B0F',
+      headerStripe: hexA(accent, isDark ? 0.24 : 0.28),
+      cardBg: isDark ? '#181824' : '#FFFCF4',
+      cardBorder: isDark ? accent : '#0B0B0F',
+      cardShadow: isDark ? accent : '#0B0B0F',
+      textMain: isDark ? '#F1EEE6' : '#0B0B0F',
+      textSec: isDark ? '#C2BDC8' : '#4A4536',
+      textTer: isDark ? '#8E8898' : '#7B7462',
+      gridLine: isDark ? '#2B2B3A' : '#C9BDA5',
+      oddBg: '#E8112D', oddFg: '#FFFFFF',
+      evenBg: '#FFD24A', evenFg: '#0B0B0F',
+      subSep: isDark ? 'rgba(255,43,69,0.45)' : 'rgba(11,11,15,0.28)',
+      titleFont: 'italic 700 72px Oswald, Roboto, Arial, sans-serif',
+      headTagFont: 'italic 700 26px Oswald, Roboto, Arial, sans-serif',
+      subjFont: 'italic 700 23px Roboto, Arial, sans-serif',
+      dayFont: 'italic 700 31px Oswald, Roboto, Arial, sans-serif'
+    } : {
+      bg: isDark ? '#131218' : '#FFFFFF',
+      headerBg: isDark ? '#1C1A2E' : accent,
+      headerStripe: hexA(accent, 0.25),
+      cardBg: isDark ? '#222130' : hexA(accent, 0.11),
+      cardBorder: isDark ? hexA(accent, 0.45) : null,
+      cardShadow: null,
+      textMain: isDark ? '#EAE7F0' : '#1B1B23',
+      textSec: isDark ? '#B4B0BE' : '#5E5E6C',
+      textTer: isDark ? '#8B8894' : '#8B8B98',
+      gridLine: isDark ? '#2E2C3A' : '#E7E4F5',
+      oddBg: isDark ? '#5654E8' : (TYPE_ACCENT[currentType] || '#4B4ADB'), oddFg: '#FFFFFF',
+      evenBg: '#0E8A6B', evenFg: '#FFFFFF',
+      subSep: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(27,27,35,0.14)',
+      titleFont: '700 72px Roboto, Arial, sans-serif',
+      headTagFont: '700 28px Roboto, Arial, sans-serif',
+      subjFont: '700 23px Roboto, Arial, sans-serif',
+      dayFont: '700 29px Roboto, Arial, sans-serif'
+    };
+
+    var W = 1500, M = 48, TIMEW = 116, COLW = (W-2*M-TIMEW)/6, HEAD = 222, DAYH = 82, FOOT = 250, GAP = 12;
     var c = document.createElement('canvas');
     c.width = W; c.height = 200;
     var ctx = c.getContext('2d');
-    // высота строк зависит от длины названий
+
+    function normImgCmp(s){ return String(s||'').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    function prepareSlotRender(items){
+      var list = [];
+      items.forEach(function(l){
+        var who = teacherMode ? (l.group||'') : (l.teacher||'');
+        var room = l.room || '';
+        var subjTxt = cleanSubject(l.subject);
+        var subjKey = normImgCmp(subjTxt);
+        var roomKey = normImgCmp(room);
+        var whoKey = normImgCmp(who);
+        if(isBoth && l.parity){
+          var match = null;
+          for(var mi=0; mi<list.length; mi++){
+            var cur = list[mi];
+            if(cur._parities.length > 0 && cur._subjKey === subjKey && cur._roomKey === roomKey && cur._whoKey === whoKey){
+              match = cur;
+              break;
+            }
+          }
+          if(match){
+            if(match._parities.indexOf(l.parity) < 0){
+              match._parities.push(l.parity);
+              match._parities.sort(function(a, b){ return (a==='odd'?1:2) - (b==='odd'?1:2); });
+            }
+            return;
+          }
+        }
+        list.push({
+          subject: l.subject,
+          subjTxt: subjTxt,
+          room: room,
+          who: who,
+          _parities: (isBoth && l.parity) ? [l.parity] : [],
+          _subjKey: subjKey,
+          _roomKey: roomKey,
+          _whoKey: whoKey
+        });
+      });
+
+      var sharedRoom = '', sharedWho = '', useShared = false;
+      if(isBoth && list.length > 1){
+        var r0 = list[0]._roomKey, w0 = list[0]._whoKey;
+        var sameRoom = list.every(function(it){ return it._roomKey === r0; });
+        var sameWho = list.every(function(it){ return it._whoKey === w0; });
+        if(sameRoom && sameWho && (r0 || w0)){
+          useShared = true;
+          sharedRoom = list[0].room;
+          sharedWho = list[0].who;
+        }
+      }
+      return { items: list, useShared: useShared, sharedRoom: sharedRoom, sharedWho: sharedWho };
+    }
+
+    function measureSlotItems(items){
+      var prep = prepareSlotRender(items);
+      var total = 16;
+      prep.items.forEach(function(it, idx){
+        if(idx > 0) total += 10;
+        if(isBoth && it._parities.length) total += 34;
+        ctx.font = pal.subjFont;
+        var lines = wrapCanvasText(ctx, it.subjTxt, COLW-42, isBoth && prep.items.length > 1 ? 3 : 5);
+        total += 18 + lines.length * 30;
+        if(!prep.useShared){
+          if(it.room) total += 26;
+          if(it.who) total += 26;
+        }
+      });
+      if(prep.useShared){
+        total += 8;
+        if(prep.sharedRoom) total += 26;
+        if(prep.sharedWho) total += 26;
+      }
+      return Math.max(126, total + 16);
+    }
+
     var rowH = slots.map(function(st){
-      var h = 124;
+      var h = 126;
       days.forEach(function(d){
-        var l = d.lessons.filter(function(x){ return x.startMin===st; })[0];
-        if(!l) return;
-        ctx.font = '700 24px Roboto, Arial, sans-serif';
-        var n = wrapCanvasText(ctx, cleanSubject(l.subject), COLW-40, 5).length;
-        h = Math.max(h, 22 + n*31 + 62);
+        var items = d.lessons.filter(function(x){ return x.startMin===st; });
+        if(!items.length) return;
+        h = Math.max(h, measureSlotItems(items));
       });
       return h;
     });
+
     var tableH = slots.length ? rowH.reduce(function(a,b){ return a+b+GAP; }, 0) : 160;
     var H = HEAD + DAYH + tableH + FOOT;
     c.width = W; c.height = H;
     ctx = c.getContext('2d');
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-    // шапка
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, HEAD);
-    ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    ctx.font = '700 74px Roboto, Arial, sans-serif';
-    ctx.fillText(wrapCanvasText(ctx, title, W-2*M-240, 1)[0] || '', M, 104);
-    ctx.font = '400 32px Roboto, Arial, sans-serif';
-    var rng = isoToRu(dateKey(mon))+' – '+isoToRu(dateKey(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+5)));
-    ctx.fillText('Неделя '+info.num+' · '+(info.parity==='even' ? 'чётная' : 'нечётная')+' · '+rng, M, 160);
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // фон шапки
+    ctx.fillStyle = pal.headerBg;
+    ctx.fillRect(0, 0, W, HEAD);
+    if(isP5){
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, W, HEAD); ctx.clip();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(W*0.62, 0); ctx.lineTo(W, 0); ctx.lineTo(W, HEAD); ctx.lineTo(W*0.52, HEAD);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      for(var sx=-HEAD; sx<W; sx+=48){
+        ctx.beginPath();
+        ctx.moveTo(sx, HEAD); ctx.lineTo(sx+18, HEAD); ctx.lineTo(sx+HEAD+18, 0); ctx.lineTo(sx+HEAD, 0);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      ctx.fillStyle = accent; ctx.fillRect(0, HEAD-6, W, 6);
+    } else if(isDark){
+      ctx.fillStyle = accent; ctx.fillRect(0, HEAD-6, W, 6);
+    }
+
+    // бейдж раздела, чёт/нечёт и звезда справа: сами слова и необычные плитки под 45°
     var label = SCHEDULE_TYPES[currentType].label;
-    ctx.font = '700 30px Roboto, Arial, sans-serif';
-    var lw = ctx.measureText(label).width + 48;
-    ctx.fillStyle = 'rgba(255,255,255,.22)'; rrect(ctx, W-M-lw, 44, lw, 60, 30); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(label, W-M-lw/2, 85);
+    var rowLeftEdge = W - M - 120;
+    if(isP5){
+      var tileH = 44, hh = tileH/2, baseCy = 108, ang = -Math.PI/4;
+      var starR = 25, starCx = W - M - starR - 4, starCy = 112;
+      var stepX = Math.round((tileH + 22) * Math.SQRT2);
+
+      var traceP5Shard = function(hw, kind){
+        var pts;
+        if(kind === 0){
+          pts = [[-hw-10, -hh-2], [hw+14, -hh+3], [hw+4, 1], [hw+16, hh+2], [-hw-12, hh-3], [-hw-2, -1]];
+        } else if(kind === 1){
+          pts = [[-hw-14, -hh+4], [-hw+10, -hh-4], [hw+14, -hh-2], [hw+6, hh+3], [hw-16, hh+5], [-hw-6, hh-2]];
+        } else {
+          pts = [[-hw-6, -hh-4], [hw+14, -hh+2], [hw+4, hh-2], [hw+10, hh+4], [-hw-14, hh+2], [-hw+4, 0]];
+        }
+        ctx.beginPath();
+        pts.forEach(function(p, idx){ if(idx===0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+        ctx.closePath();
+      };
+
+      var drawP5AngledTile = function(cx, cy, bw, fillC, strokeC, textC, txt, fontSpec, kind){
+        var hw = bw/2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+
+        ctx.save();
+        ctx.translate(5, 6);
+        traceP5Shard(hw, kind);
+        ctx.fillStyle = '#0B0B0F';
+        ctx.fill();
+        ctx.restore();
+
+        traceP5Shard(hw, kind);
+        ctx.fillStyle = fillC;
+        ctx.fill();
+        ctx.strokeStyle = strokeC;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        ctx.font = fontSpec;
+        ctx.fillStyle = textC;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, 0, 1);
+        ctx.restore();
+      };
+
+      var itemsToDraw = [];
+      ctx.font = pal.headTagFont;
+      var lw = Math.max(82, ctx.measureText(label).width + 26);
+      itemsToDraw.push({ bw:lw, cy:baseCy-2, fill:'#FFFDF7', stroke:'#0B0B0F', fg:'#0B0B0F', txt:label, font:pal.headTagFont, kind:0 });
+
+      if(isBoth){
+        var tagFont = 'italic 700 21px Oswald, Roboto, Arial, sans-serif';
+        ctx.font = tagFont;
+        var oddLbl = 'НЕЧЁТНАЯ', evenLbl = 'ЧЁТНАЯ';
+        var ow = ctx.measureText(oddLbl).width + 26;
+        var ew = ctx.measureText(evenLbl).width + 26;
+        itemsToDraw.push({ bw:ow, cy:baseCy-4, fill:pal.oddBg, stroke:'#FFFDF7', fg:pal.oddFg, txt:oddLbl, font:tagFont, kind:1 });
+        itemsToDraw.push({ bw:ew, cy:baseCy+4, fill:pal.evenBg, stroke:'#0B0B0F', fg:pal.evenFg, txt:evenLbl, font:tagFont, kind:2 });
+      }
+
+      var lastItem = itemsToDraw[itemsToDraw.length - 1];
+      var lastHalfX = (lastItem.bw/2 + 16 + hh + 5) * Math.SQRT1_2;
+      var cxRight = starCx - starR - 18 - lastHalfX;
+
+      for(var ti = itemsToDraw.length - 1; ti >= 0; ti--){
+        var it = itemsToDraw[ti];
+        var cx = cxRight - (itemsToDraw.length - 1 - ti) * stepX;
+        drawP5AngledTile(cx, it.cy, it.bw, it.fill, it.stroke, it.fg, it.txt, it.font, it.kind);
+        if(ti === 0){
+          var firstHalfX = (it.bw/2 + 14 + hh + 5) * Math.SQRT1_2;
+          rowLeftEdge = cx - firstHalfX;
+        }
+      }
+      drawP5Star(ctx, starCx+4, starCy+4, starR, 11, '#0B0B0F', null);
+      drawP5Star(ctx, starCx, starCy, starR, 11, '#FFD24A', '#0B0B0F');
+    } else {
+      var cRowH = 48, cRowY = 76, cGap = 10, cCursorR = W - M;
+      if(isBoth){
+        ctx.font = '700 19px Roboto, Arial, sans-serif';
+        var cEvenLbl = 'ЧЁТНАЯ', cOddLbl = 'НЕЧЁТНАЯ';
+        var cEw = ctx.measureText(cEvenLbl).width + 26;
+        var cOw = ctx.measureText(cOddLbl).width + 26;
+        var cEx = cCursorR - cEw;
+        ctx.fillStyle = pal.evenBg; rrect(ctx, cEx, cRowY, cEw, cRowH, 14); ctx.fill();
+        ctx.fillStyle = pal.evenFg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(cEvenLbl, cEx + cEw/2, cRowY + cRowH/2 + 1);
+        var cOx = cEx - cGap - cOw;
+        ctx.fillStyle = pal.oddBg; rrect(ctx, cOx, cRowY, cOw, cRowH, 14); ctx.fill();
+        ctx.fillStyle = pal.oddFg;
+        ctx.fillText(cOddLbl, cOx + cOw/2, cRowY + cRowH/2 + 1);
+        cCursorR = cOx - cGap;
+      }
+      ctx.font = pal.headTagFont;
+      var cLw = ctx.measureText(label).width + 40;
+      var cLx = cCursorR - cLw;
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; rrect(ctx, cLx, cRowY, cLw, cRowH, 24); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, cLx + cLw/2, cRowY + cRowH/2 + 1);
+      rowLeftEdge = cLx;
+    }
+
+    // заголовок и подзаголовок (не наползают на правый ряд)
+    var leftMaxW = Math.max(360, rowLeftEdge - M - 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.font = pal.titleFont;
+    ctx.fillText(wrapCanvasText(ctx, title, leftMaxW, 1)[0] || '', M, 102);
+
+    ctx.font = '500 28px Roboto, Arial, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    var subText = isBoth
+      ? 'Комбинированное расписание · нечётная и чётная недели'
+      : ('Неделя '+info.num+' · '+(info.parity==='even' ? 'чётная' : 'нечётная')+' · '+isoToRu(dateKey(mon))+' – '+isoToRu(dateKey(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+5))));
+    ctx.fillText(wrapCanvasText(ctx, subText, leftMaxW, 1)[0] || '', M, 162);
+
     // дни недели
     var todayKey = dateKey(new Date());
     days.forEach(function(d, i){
       var x = M+TIMEW+i*COLW;
-      ctx.fillStyle = (dateKey(d.date)===todayKey) ? accent : '#1B1B23';
-      ctx.font = '700 29px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(d.name, x+COLW/2, HEAD+36);
-      ctx.fillStyle = '#8B8B98'; ctx.font = '400 23px Roboto, Arial, sans-serif';
-      ctx.fillText(isoToRu(dateKey(d.date)), x+COLW/2, HEAD+66);
+      var isTod = !isBoth && (dateKey(d.date)===todayKey);
+      ctx.fillStyle = isTod ? accent : pal.textMain;
+      ctx.font = pal.dayFont; ctx.textAlign = 'center';
+      ctx.fillText(d.name, x+COLW/2, HEAD+38);
+      ctx.fillStyle = pal.textTer; ctx.font = '400 22px Roboto, Arial, sans-serif';
+      ctx.fillText(isBoth ? d.fullName : isoToRu(dateKey(d.date)), x+COLW/2, HEAD+68);
     });
+
     var y = HEAD + DAYH;
     if(!slots.length){
-      ctx.fillStyle = '#8B8B98'; ctx.font = '400 34px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('На этой неделе пар нет', W/2, y+100);
+      ctx.fillStyle = pal.textTer; ctx.font = '400 34px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Пар нет', W/2, y+100);
     }
     slots.forEach(function(st, ri){
       var h = rowH[ri];
-      ctx.strokeStyle = '#E7E4F5'; ctx.lineWidth = 2;
+      ctx.strokeStyle = pal.gridLine; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W-M, y); ctx.stroke();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#1B1B23'; ctx.font = '700 29px Roboto, Arial, sans-serif';
+      ctx.fillStyle = pal.textMain; ctx.font = '700 29px Roboto, Arial, sans-serif';
       ctx.fillText(minToLabel(st), M+TIMEW/2, y+h/2-2);
-      ctx.fillStyle = '#8B8B98'; ctx.font = '400 23px Roboto, Arial, sans-serif';
+      ctx.fillStyle = pal.textTer; ctx.font = '400 23px Roboto, Arial, sans-serif';
       ctx.fillText(minToLabel(slotEnd[st]!=null ? slotEnd[st] : st), M+TIMEW/2, y+h/2+30);
+
       days.forEach(function(d, i){
-        var l = d.lessons.filter(function(x){ return x.startMin===st; })[0];
-        if(!l) return;
-        var x = M+TIMEW+i*COLW+4, w = COLW-8, ty = y+GAP/2+2;
-        ctx.fillStyle = hexA(accent, 0.11); rrect(ctx, x, ty, w, h-GAP-2, 16); ctx.fill();
-        ctx.fillStyle = accent; rrect(ctx, x, ty, 8, h-GAP-2, 4); ctx.fill();
-        ctx.textAlign = 'left'; ctx.fillStyle = '#1B1B23'; ctx.font = '700 24px Roboto, Arial, sans-serif';
-        var lines = wrapCanvasText(ctx, cleanSubject(l.subject), COLW-40, 5), ly = ty+38;
-        lines.forEach(function(t){ ctx.fillText(t, x+22, ly); ly += 31; });
-        ctx.fillStyle = '#5E5E6C'; ctx.font = '400 21px Roboto, Arial, sans-serif';
-        if(l.room){ ctx.fillText(wrapCanvasText(ctx, l.room, COLW-40, 1)[0], x+22, ly+2); ly += 27; }
-        var who = teacherMode ? (l.group||'') : (l.teacher||'');
-        if(who){ ctx.fillStyle = '#8B8B98'; ctx.fillText(wrapCanvasText(ctx, who, COLW-40, 1)[0], x+22, ly+2); }
+        var items = d.lessons.filter(function(x){ return x.startMin===st; });
+        if(!items.length) return;
+        var x = M+TIMEW+i*COLW+5, w = COLW-10, ty = y+GAP/2+2, ch = h-GAP-4;
+        if(isP5){
+          ctx.fillStyle = pal.cardShadow; ctx.fillRect(x+4, ty+4, w, ch);
+          ctx.fillStyle = pal.cardBg; ctx.fillRect(x, ty, w, ch);
+          ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 2.5; ctx.strokeRect(x, ty, w, ch);
+          ctx.fillStyle = accent; ctx.fillRect(x, ty, 8, ch);
+        } else {
+          ctx.fillStyle = pal.cardBg; rrect(ctx, x, ty, w, ch, 16); ctx.fill();
+          if(pal.cardBorder){
+            ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 1.5; rrect(ctx, x, ty, w, ch, 16); ctx.stroke();
+          }
+          ctx.fillStyle = accent; rrect(ctx, x, ty, 8, ch, 4); ctx.fill();
+        }
+
+        var prep = prepareSlotRender(items);
+        var ly = ty + 16;
+        prep.items.forEach(function(it, idx){
+          if(idx > 0){
+            ctx.strokeStyle = pal.subSep; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x+16, ly-4); ctx.lineTo(x+w-10, ly-4); ctx.stroke();
+            ly += 10;
+          }
+          if(isBoth && it._parities.length){
+            var twoBadges = it._parities.length > 1;
+            ctx.font = twoBadges ? '800 13px Roboto, Arial, sans-serif' : '800 15px Roboto, Arial, sans-serif';
+            var padBadge = twoBadges ? 12 : 18;
+            var bx = x + 18;
+            it._parities.forEach(function(par, pi){
+              var pTxt = par==='odd' ? 'НЕЧЁТНАЯ' : 'ЧЁТНАЯ';
+              var pBg = par==='odd' ? pal.oddBg : pal.evenBg;
+              var pFg = par==='odd' ? pal.oddFg : pal.evenFg;
+              var pw = ctx.measureText(pTxt).width + padBadge;
+              if(isP5){
+                ctx.fillStyle = pBg; ctx.fillRect(bx, ly, pw, 24);
+                ctx.strokeStyle = '#0B0B0F'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, ly, pw, 24);
+              } else {
+                ctx.fillStyle = pBg; rrect(ctx, bx, ly, pw, 24, 6); ctx.fill();
+              }
+              ctx.fillStyle = pFg; ctx.textAlign = 'left';
+              ctx.fillText(pTxt, bx + padBadge/2, ly + (twoBadges ? 16 : 17));
+              bx += pw + 6;
+            });
+            ly += 34;
+          }
+          ctx.textAlign = 'left'; ctx.fillStyle = pal.textMain; ctx.font = pal.subjFont;
+          var lines = wrapCanvasText(ctx, it.subjTxt, COLW-42, isBoth && prep.items.length > 1 ? 3 : 5);
+          ly += 18;
+          lines.forEach(function(t){ ctx.fillText(t, x+20, ly); ly += 30; });
+          if(!prep.useShared){
+            ctx.fillStyle = pal.textSec; ctx.font = '400 20px Roboto, Arial, sans-serif';
+            if(it.room){ var roomLine = wrapCanvasText(ctx, it.room, COLW-42, 1)[0]; if(roomLine){ ctx.fillText(roomLine, x+20, ly); ly += 26; } }
+            if(it.who){ var whoLine = wrapCanvasText(ctx, it.who, COLW-42, 1)[0]; if(whoLine){ ctx.fillStyle = pal.textTer; ctx.fillText(whoLine, x+20, ly); ly += 26; } }
+          }
+        });
+        if(prep.useShared){
+          ctx.strokeStyle = pal.subSep; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(x+16, ly-4); ctx.lineTo(x+w-10, ly-4); ctx.stroke();
+          ly += 8;
+          ctx.textAlign = 'left'; ctx.fillStyle = pal.textSec; ctx.font = '400 20px Roboto, Arial, sans-serif';
+          if(prep.sharedRoom){ var sRoomLine = wrapCanvasText(ctx, prep.sharedRoom, COLW-42, 1)[0]; if(sRoomLine){ ctx.fillText(sRoomLine, x+20, ly); ly += 26; } }
+          if(prep.sharedWho){ var sWhoLine = wrapCanvasText(ctx, prep.sharedWho, COLW-42, 1)[0]; if(sWhoLine){ ctx.fillStyle = pal.textTer; ctx.fillText(sWhoLine, x+20, ly); ly += 26; } }
+        }
       });
       y += h + GAP;
     });
+
     // низ: подпись слева, QR-код справа снизу
     var fy = H - FOOT;
-    ctx.strokeStyle = '#E7E4F5'; ctx.lineWidth = 2;
+    ctx.strokeStyle = pal.gridLine; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(M, fy+10); ctx.lineTo(W-M, fy+10); ctx.stroke();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#1B1B23'; ctx.font = '700 36px Roboto, Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = pal.textMain; ctx.font = isP5 ? 'italic 700 38px Oswald, Roboto, Arial, sans-serif' : '700 36px Roboto, Arial, sans-serif';
     ctx.fillText('Расписание в телефоне', M, fy+96);
-    ctx.fillStyle = '#5E5E6C'; ctx.font = '400 25px Roboto, Arial, sans-serif';
+    ctx.fillStyle = pal.textSec; ctx.font = '400 25px Roboto, Arial, sans-serif';
     ctx.fillText('Наведите камеру на QR-код — откроется веб-версия', M, fy+138);
     if(state.ghDate){
-      ctx.fillStyle = '#8B8B98'; ctx.font = '400 23px Roboto, Arial, sans-serif';
+      ctx.fillStyle = pal.textTer; ctx.font = '400 23px Roboto, Arial, sans-serif';
       ctx.fillText('Файл расписания от '+formatGhDate(state.ghDate), M, fy+178);
     }
     try{
       var qr = qrcode(0, 'M'); qr.addData(PAGE_URL); qr.make();
       var n = qr.getModuleCount(), cell = Math.max(3, Math.floor(176/n)), qs = n*cell, pad = 16;
       var qx = W-M-qs-2*pad, qy = fy+30;
-      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#E7E4F5'; ctx.lineWidth = 2;
-      rrect(ctx, qx, qy, qs+2*pad, qs+2*pad, 14); ctx.fill(); ctx.stroke();
+      if(isP5){
+        ctx.fillStyle = accent; ctx.fillRect(qx+5, qy+5, qs+2*pad, qs+2*pad);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(qx, qy, qs+2*pad, qs+2*pad);
+        ctx.strokeStyle = '#0B0B0F'; ctx.lineWidth = 3; ctx.strokeRect(qx, qy, qs+2*pad, qs+2*pad);
+      } else {
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = pal.gridLine; ctx.lineWidth = 2;
+        rrect(ctx, qx, qy, qs+2*pad, qs+2*pad, 14); ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = '#1B1B23';
       for(var r=0; r<n; r++) for(var q=0; q<n; q++) if(qr.isDark(r,q)) ctx.fillRect(qx+pad+q*cell, qy+pad+r*cell, cell, cell);
     }catch(e){}
-    c.fileName = ('Расписание_'+title+'_неделя-'+info.num+'.png').replace(/[\\/:*?"<>|\s]+/g, '_');
+    c.fileName = (isBoth
+      ? ('Расписание_'+title+'_чёт-и-нечёт.png')
+      : ('Расписание_'+title+'_неделя-'+info.num+'.png')
+    ).replace(/[\\/:*?"<>|\s]+/g, '_');
     return c;
   }
+
+  var pendingImgExport = null;
+  function promptWeekImage(action, mode){
+    var ok = state.parsed && (state.browseMode==='teacher' ? state.selectedTeacher : state.selectedGroup);
+    if(!ok){ showBanner('Сначала откройте расписание группы', 2600); return; }
+    pendingImgExport = { action: action, mode: mode };
+    var activeStyle = (window.AppStyles && window.AppStyles.currentStyle) || prefs.style || 'default';
+    if(activeStyle==='p5' && window.AppStyles && window.AppStyles.openDrumSub){
+      if(!$('settings-sheet').classList.contains('show')) openSheet();
+      window.AppStyles.openDrumSub('imgtheme');
+      return;
+    }
+    var styleTxt = 'Классика';
+    var modeTxt = mode==='both' ? 'Чёт и Нечёт вместе' : (mode===1 ? 'Следующая неделя' : 'Эта неделя');
+    if($('img-theme-desc')) $('img-theme-desc').textContent = modeTxt + ' · стиль «' + styleTxt + '»';
+    openGenericSheet('img-theme-sheet', 'img-theme-scrim');
+  }
+  function closeImgThemeSheet(){
+    closeGenericSheet('img-theme-sheet', 'img-theme-scrim');
+  }
+  if($('img-theme-scrim')) $('img-theme-scrim').addEventListener('click', function(){ pendingImgExport = null; closeImgThemeSheet(); });
+  function runPendingImgExport(chosenTheme){
+    var req = pendingImgExport;
+    pendingImgExport = null;
+    closeImgThemeSheet();
+    if(!req) return;
+    if(req.action==='save') saveWeekImage(req.mode, chosenTheme);
+    else shareWeekImage(req.mode, chosenTheme);
+  }
+  if($('img-theme-light')) $('img-theme-light').addEventListener('click', function(){ runPendingImgExport('light'); });
+  if($('img-theme-dark')) $('img-theme-dark').addEventListener('click', function(){ runPendingImgExport('dark'); });
+
   // Сохранение картинки: в приложении — в галерею (Pictures/Расписание), на сайте — скачивание файла
-  async function saveWeekImage(offset){
+  async function saveWeekImage(mode, imgTheme){
     var ok = state.parsed && (state.browseMode==='teacher' ? state.selectedTeacher : state.selectedGroup);
     if(!ok){ showBanner('Сначала откройте расписание группы', 2600); return; }
     showBanner('Готовлю картинку…', 2200);
     try{
-      var canvas = await buildWeekImageCanvas(offset);
+      var canvas = await buildWeekImageCanvas(mode, imgTheme || 'light');
       if(ANDROID){
         bridgeCall('saveImage', canvas.toDataURL('image/png').split(',')[1], canvas.fileName || 'raspisanie.png');
         return;
@@ -3956,32 +4470,35 @@
     }catch(e){ showBanner('Не удалось создать картинку', 3000); }
   }
   window.onImageSaved = function(ok, message){ showBanner(message || (ok ? 'Сохранено в галерею' : 'Не удалось сохранить'), ok ? 3800 : 4200); };
-  async function shareWeekImage(offset){
+  async function shareWeekImage(mode, imgTheme){
     var ok = state.parsed && (state.browseMode==='teacher' ? state.selectedTeacher : state.selectedGroup);
     if(!ok){ showBanner('Сначала откройте расписание группы', 2600); return; }
     showBanner('Готовлю картинку…', 2200);
     try{
-      var canvas = await buildWeekImageCanvas(offset);
+      var canvas = await buildWeekImageCanvas(mode, imgTheme || 'light');
+      var fn = canvas.fileName || 'schedule-week.png';
       if(ANDROID){
-        bridgeCall('shareImage', canvas.toDataURL('image/png').split(',')[1], 'schedule-week.png');
+        bridgeCall('shareImage', canvas.toDataURL('image/png').split(',')[1], fn);
         return;
       }
       var blob = await new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
       if(!blob) throw new Error('empty');
-      var file = (typeof File!=='undefined') ? new File([blob], 'schedule-week.png', { type:'image/png' }) : null;
+      var file = (typeof File!=='undefined') ? new File([blob], fn, { type:'image/png' }) : null;
       if(file && navigator.canShare && navigator.canShare({ files:[file] })){
         await navigator.share({ files:[file], title:'Расписание' });
       } else {
         var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = 'schedule-week.png';
+        a.href = URL.createObjectURL(blob); a.download = fn;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
       }
     }catch(e){ showBanner('Не удалось создать картинку', 3000); }
   }
-  $('share-save-this').addEventListener('click', function(){ saveWeekImage(0); });
-  $('share-save-next').addEventListener('click', function(){ saveWeekImage(1); });
-  $('share-img-this').addEventListener('click', function(){ shareWeekImage(0); });
-  $('share-img-next').addEventListener('click', function(){ shareWeekImage(1); });
+  $('share-save-this').addEventListener('click', function(){ promptWeekImage('save', 0); });
+  $('share-save-both').addEventListener('click', function(){ promptWeekImage('save', 'both'); });
+  $('share-save-next').addEventListener('click', function(){ promptWeekImage('save', 1); });
+  $('share-img-this').addEventListener('click', function(){ promptWeekImage('share', 0); });
+  $('share-img-both').addEventListener('click', function(){ promptWeekImage('share', 'both'); });
+  $('share-img-next').addEventListener('click', function(){ promptWeekImage('share', 1); });
 
   // Приложение вызывает это, когда закончило проверку свежих файлов (расписание, неделя, объявления)
   window.onNativeDataUpdated = function(result){
@@ -4010,6 +4527,7 @@
   window.__androidBack = function(){
     try{
       if($('disclaimer').classList.contains('show')) return true;     // окно-предупреждение закрывается только кнопкой
+      if($('img-theme-sheet').classList.contains('show')){ pendingImgExport = null; closeImgThemeSheet(); return true; }
       if($('settings-sheet').classList.contains('show')){
         if(document.documentElement.getAttribute('data-style')==='p5' && window.AppStyles && window.AppStyles.drumBack && window.AppStyles.drumBack()){
           return true;
@@ -4053,7 +4571,7 @@
 
   function syncP5RayLabels(){
     var themeLabels = { system:'Авто', light:'Светлая', dark:'Тёмная' };
-    var styleId = (window.AppStyles && window.AppStyles.currentStyle) || prefs.style || 'p5';
+    var styleId = (window.AppStyles && window.AppStyles.currentStyle) || prefs.style || 'default';
     var styleLabel = styleId==='p5' ? 'Персона 5' : 'Классика';
     var ah = $('appearance-hint');
     if(ah) ah.textContent = (themeLabels[prefs.theme] || 'Авто') + ' · ' + styleLabel;
@@ -4107,6 +4625,7 @@
     openGenericSheet('settings-sheet','scrim');
   }
   function closeSheet(){
+    pendingImgExport = null;
     closeGenericSheet('settings-sheet','scrim');
     if(window.AppStyles && window.AppStyles.resetDrum) window.AppStyles.resetDrum();
   }
@@ -4414,11 +4933,29 @@
   if($('p5-sub-share-qr')) $('p5-sub-share-qr').addEventListener('click', copyShareLink);
   if($('p5-sub-share-copy')) $('p5-sub-share-copy').addEventListener('click', copyShareLink);
   if($('p5-sub-share-native')) $('p5-sub-share-native').addEventListener('click', function(){ $('share-native-btn').click(); });
-  if($('p5-sub-share-save-this')) $('p5-sub-share-save-this').addEventListener('click', function(){ closeSheet(); saveWeekImage(0); });
-  if($('p5-sub-share-save-next')) $('p5-sub-share-save-next').addEventListener('click', function(){ closeSheet(); saveWeekImage(1); });
-  if($('p5-sub-share-img-this')) $('p5-sub-share-img-this').addEventListener('click', function(){ closeSheet(); shareWeekImage(0); });
-  if($('p5-sub-share-img-next')) $('p5-sub-share-img-next').addEventListener('click', function(){ closeSheet(); shareWeekImage(1); });
+  if($('p5-sub-share-save-this')) $('p5-sub-share-save-this').addEventListener('click', function(){ promptWeekImage('save', 0); });
+  if($('p5-sub-share-save-both')) $('p5-sub-share-save-both').addEventListener('click', function(){ promptWeekImage('save', 'both'); });
+  if($('p5-sub-share-save-next')) $('p5-sub-share-save-next').addEventListener('click', function(){ promptWeekImage('save', 1); });
+  if($('p5-sub-share-img-this')) $('p5-sub-share-img-this').addEventListener('click', function(){ promptWeekImage('share', 0); });
+  if($('p5-sub-share-img-both')) $('p5-sub-share-img-both').addEventListener('click', function(){ promptWeekImage('share', 'both'); });
+  if($('p5-sub-share-img-next')) $('p5-sub-share-img-next').addEventListener('click', function(){ promptWeekImage('share', 1); });
   if($('p5-sub-share-back')) $('p5-sub-share-back').addEventListener('click', function(){
+    if(window.AppStyles && window.AppStyles.drumBack) window.AppStyles.drumBack();
+  });
+  if($('p5-sub-img-light')) $('p5-sub-img-light').addEventListener('click', function(){
+    var req = pendingImgExport;
+    closeSheet();
+    pendingImgExport = req;
+    runPendingImgExport('light');
+  });
+  if($('p5-sub-img-dark')) $('p5-sub-img-dark').addEventListener('click', function(){
+    var req = pendingImgExport;
+    closeSheet();
+    pendingImgExport = req;
+    runPendingImgExport('dark');
+  });
+  if($('p5-sub-img-back')) $('p5-sub-img-back').addEventListener('click', function(){
+    pendingImgExport = null;
     if(window.AppStyles && window.AppStyles.drumBack) window.AppStyles.drumBack();
   });
 
@@ -4756,7 +5293,7 @@
     applyDemoSwitch();
     if(window.AppStyles){
       window.AppStyles.init({
-        current: prefs.style || 'p5',
+        current: prefs.style || 'default',
         onChange: function(id){ prefs.style = id; savePrefs(); syncP5RayLabels(); }
       });
       syncP5RayLabels();
